@@ -170,9 +170,21 @@ const VENUES = {
   "The Playhouse at White Lake": "304 S. Mears Ave, Whitehall, MI 49461",
   "West Ottawa Performing Arts Center": "3685 Butternut Drive, Holland, MI 49424",
   "Windmill Island Gardens": "1 Lincoln Ave, Holland, MI 49423",
+  // Sports/seasonal batch 1 venues added 2026-11-30 (test site only)
+  "Allegan County Fairgrounds": "150 Allegan Co. Fair Dr., Allegan, MI 49010",
+  "Berlin Fairgrounds": "2008 Berlin Fair Drive, Marne, MI 49435",
+  "Berlin Raceway": "2060 Berlin Fair Dr, Marne, MI 49435",
+  "Cannonsburg Ski Area": "6800 Cannonsburg Rd, Belmont, MI 49306",
+  "Holland Ice Park": "71 E 6th Street, Holland, MI 49423",
+  "Ionia Free Fair": "Ionia Free Fair, Ionia, MI",
+  "Kollen Park": "Kollen Park, Holland, MI",
+  "Rosa Parks Circle Ice Rink": "Rosa Parks Circle, 135 Monroe Center St NW, Grand Rapids, MI 49503",
+  "Trinity Health Arena": "470 W Western, Muskegon, MI 49440",
+  "Waldo Stadium (Western Michigan University)": "Waldo Stadium, Western Michigan University, Kalamazoo, MI",
+  "Wings Event Center": "Wings Event Center, Kalamazoo, MI",
 };
 (function (root) {
-  const NEAR = /\b(MI|Michigan|Grand Rapids|Grandville|Walker|Wyoming|Kentwood|Ada|Comstock Park|Rockford|Lowell|Allendale|Jenison|Hudsonville|Cascade|East Grand Rapids|Byron Center|Caledonia|Holland|Zeeland|Sparta|Cedar Springs|Belmont|Standale|Coopersville|Grand Haven|Muskegon|Whitehall|Kent City|Sand Lake|Gowen|Dorr|Saugatuck|Douglas|Fennville|Wayland|Battle Creek|New Buffalo|Mt\.? Pleasant|Mount Pleasant)\b/;
+  const NEAR = /\b(MI|Michigan|Grand Rapids|Grandville|Walker|Wyoming|Kentwood|Ada|Comstock Park|Rockford|Lowell|Allendale|Jenison|Hudsonville|Cascade|East Grand Rapids|Byron Center|Caledonia|Holland|Zeeland|Sparta|Cedar Springs|Belmont|Standale|Coopersville|Grand Haven|Muskegon|Whitehall|Kent City|Sand Lake|Gowen|Dorr|Saugatuck|Douglas|Fennville|Wayland|Kalamazoo|Marne|Ionia|Allegan|Battle Creek|New Buffalo|Mt\.? Pleasant|Mount Pleasant)\b/;
   function query(name) {
     name = String(name || '').trim();
     const V = (typeof VENUES !== 'undefined' && VENUES) || {};
