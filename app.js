@@ -1,6 +1,8 @@
 // Page logic: renders shows, NEW badges, Just Announced, filters, favorites, calendar, sharing.
 // You normally never need to edit this file — edit concerts.js or config.js (seasonal events: seasonal.js + seasonal-app.js) instead.
 (function () {
+
+
   const C = (typeof CONFIG !== 'undefined' && CONFIG) || {}, NEW_DAYS = C.NEW_DAYS || 7, SITE = C.SITE_URL || location.href.split('#')[0];
   const $ = s => document.querySelector(s);
   const h = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -74,7 +76,15 @@
       const res = fn(m);
       if (res) { matchRange = res.range; label = res.label; text = (text.slice(0, m.index) + ' ' + text.slice(m.index + m[0].length)).trim(); }
     };
-    consume(/\bthis\s+weekend\b|\bweekend\b/i, () => shortcutRange('weekend'));
+    // "weekend" as date ONLY when whole query or preceded by on/this/next (so "Not My Weekend" stays text).
+    consume(/^\s*weekend\s*$/i, () => shortcutRange('weekend'));
+    consume(/\b(on|this|next)\s+weekend\b/i, m => {
+      const base = shortcutRange('weekend');
+      if (m[1].toLowerCase() === 'next') {
+        return { range: [addDays(base.range[0], 7), addDays(base.range[1], 7)], label: 'Next weekend' };
+      }
+      return base;
+    });
     consume(/\bnext\s+7\s+days?\b|\bnext\s+seven\s+days?\b/i, () => shortcutRange('next7'));
     consume(/\b(?:tonight|today)\b/i, () => shortcutRange('tonight'));
     consume(/\btomorrow\b/i, () => { const t = addDays(today, 1); return { range: [t, t], label: 'Tomorrow' }; });
@@ -88,7 +98,7 @@
       if (dt.getUTCMonth() + 1 !== mo || dt.getUTCDate() !== da) return null;
       return { range: [iso, iso], label: fmt(iso) };
     });
-    // Weekday as date ONLY when it is the entire query or follows "on", "this", or "next" (so "Zero Sun" stays text).
+    // Weekday as date ONLY when whole query or preceded by on/this/next (so "Zero Sun" stays text).
     consume(/^\s*(sun(?:day)?|mon(?:day)?|tue(?:s(?:day)?)?|wed(?:nesday)?|thu(?:r(?:s(?:day)?)?)?|fri(?:day)?|sat(?:urday)?)\s*$/i, m => {
       const target = DAYS[m[1].toLowerCase()];
       const diff = (target - dow(today) + 7) % 7;
@@ -111,8 +121,11 @@
   const TOWN_UNKNOWN = 'Town not listed';
   function townOf(venue) {
     const entry = VMAP[venue];
+    if (entry && typeof entry === 'object' && (entry.town || entry.city)) {
+      return String(entry.town || entry.city).trim() || TOWN_UNKNOWN;
+    }
     const addr = typeof entry === 'string' ? entry : (entry && entry.address) || '';
-    const m = /,\s*([^,]+?),\s*MI(?:\s+\d{5})?\s*$/i.exec(addr);
+    const m = /,\s*([^,]+?),\s*(?:MI|Michigan)\b/i.exec(addr);
     return m ? m[1].trim() : TOWN_UNKNOWN;
   }
   const hasAnyCoords = Object.values(VMAP).some(v => v && typeof v === 'object' && Number.isFinite(v.lat) && Number.isFinite(v.lng));
@@ -148,15 +161,18 @@
   }
 
 
-  // Category chips derived strictly from existing genre values ("Dance Party" -> Music; "Dance"/ballet -> Theater & Arts).
-  const CAT_ORDER = ['Music', 'Comedy', 'Classical & Choral', 'Theater & Arts', 'Family', 'Arena & Sports'];
+  // Category chips derived strictly from existing genre values; only categories with listings render.
+  const CAT_ORDER = ['Music', 'Comedy', 'Classical & Choral', 'Theater & Arts', 'Family', 'Arena & Sports', 'Food & Drink', 'Outdoors', 'Community'];
   function categoryOf(genre) {
     const g = String(genre || '').trim();
     if (/comedy|stand-?up|improv/i.test(g)) return 'Comedy';
     if (/classical|orchestral|choral|symphony|opera/i.test(g)) return 'Classical & Choral';
+    if (/farmers?\s*market|\bfood\b|\bdrink\b|\bmarket\b/i.test(g)) return 'Food & Drink';
+    if (/nature|hik(?:e|ing)|\bpark\b|outdoor/i.test(g)) return 'Outdoors';
+    if (/library|lecture|\btalk\b|festival|street\s*event|community/i.test(g)) return 'Community';
+    if (/family|kids|storytime|museum\s*studio/i.test(g)) return 'Family';
     if (/dance\s+party/i.test(g)) return 'Music';
     if (/theat(?:er|re)|musical|ballet|\bdance\b|broadway|arts|live show/i.test(g)) return 'Theater & Arts';
-    if (/family|kids/i.test(g)) return 'Family';
     if (/arena|sports|wrestling|monster|circus/i.test(g)) return 'Arena & Sports';
     return 'Music';
   }
@@ -210,7 +226,7 @@
 
   // ---- search normalization ----
   const norm = s => String(s || '').toLowerCase()
-    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .normalize('NFD').replace(/[̀-ͯ]/g, '')
     .replace(/['’`´]s\b/g, '')
     .replace(/['’`´.]/g, '')
     .replace(/\bsaint\b/g, 'st')
@@ -435,6 +451,7 @@
 
   applyFromUrl();
   render(false);
+  syncUrl(false);
 
 
   // ---- buttons (event delegation) ----
