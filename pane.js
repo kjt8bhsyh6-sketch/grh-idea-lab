@@ -3,20 +3,20 @@
 (function () {
   const mq = window.matchMedia('(min-width: 900px)');
   const desktop = () => mq.matches;
-  const escape = s => String(s == null  '' : s).replace(/[&<>"']/g, ch => ({ '': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const escape = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const addD = (d, n) => { const t = new Date(d + 'T12:00'); t.setDate(t.getDate() + n); return t.toLocaleDateString('en-CA'); };
   function weeks(today) {
     const dow = (new Date(today + 'T12:00').getDay() + 6) % 7; // Monday = 0
     const thisMon = addD(today, -dow), nextMon = addD(thisMon, 7), laterMon = addD(thisMon, 14);
     const ranges = { this: [thisMon, addD(nextMon, -1)], next: [nextMon, addD(laterMon, -1)], later: [laterMon, '9999-12-31'] };
-    const ofDate = date => date < nextMon  'this' : date < laterMon  'next' : 'later';
-    const overlaps = (start, end) => { end = end || start; return ['this', 'next', 'later'].filter(w => start <= ranges[w][1]  end >= ranges[w][0]); };
+    const ofDate = date => date < nextMon ? 'this' : date < laterMon ? 'next' : 'later';
+    const overlaps = (start, end) => { end = end || start; return ['this', 'next', 'later'].filter(w => start <= ranges[w][1] && end >= ranges[w][0]); };
     return { ranges, ofDate, overlaps, addD };
   }
   // First day to print in the visible window. An event already underway lands under Today.
   function anchorDate(start, end, windowStart, today) {
-    let from = start < windowStart  windowStart : start;
-    if (today >= windowStart  from <= today  (end || start) >= today) return today;
+    let from = start < windowStart ? windowStart : start;
+    if (today >= windowStart && from <= today && (end || start) >= today) return today;
     return from;
   }
   function dayLabel(d, today) {
@@ -41,28 +41,28 @@
   }
   const clock = t => /^(\d{1,2}):(\d{2})\s*([AP]M)/i.exec(t || '');
   function timeCell(date, time, end) {
-    const span = end  end > date;
+    const span = end && end > date;
     const shortMD = d => new Date(d + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     if (!time) {
-      const label = span  'Multi-day' : 'All day';
+      const label = span ? 'Multi-day' : 'All day';
       return `<span class="row-time"><time datetime="${escape(date)}">${escape(label)}</time></span>`;
     }
     const m = clock(time);
     let dt = date;
-    if (m  time.length <= 8) { let hh = +m[1] % 12; if (/p/i.test(m[3])) hh += 12; dt = date + 'T' + String(hh).padStart(2, '0') + ':' + m[2]; }
-    const thru = span  `<span class="row-thru">– ${escape(shortMD(end))}</span>` : '';
-    const tz = m  '<span class="row-tz">ET</span>' : '';
-    return `<span class="row-time${time.length > 8  ' is-long' : ''}"><time datetime="${escape(dt)}">${escape(time)}</time>${tz}${thru}</span>`;
+    if (m && time.length <= 8) { let hh = +m[1] % 12; if (/p/i.test(m[3])) hh += 12; dt = date + 'T' + String(hh).padStart(2, '0') + ':' + m[2]; }
+    const thru = span ? `<span class="row-thru">– ${escape(shortMD(end))}</span>` : '';
+    const tz = m ? '<span class="row-tz">ET</span>' : '';
+    return `<span class="row-time${time.length > 8 ? ' is-long' : ''}"><time datetime="${escape(dt)}">${escape(time)}</time>${tz}${thru}</span>`;
   }
   function whenLine(date, time, end) {
     const long = d => new Date(d + 'T12:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
     let s = long(date);
-    if (end  end > date) s += ' – ' + long(end);
-    if (time) s += ' · ' + time + (clock(time)  ' ET' : '');
+    if (end && end > date) s += ' – ' + long(end);
+    if (time) s += ' · ' + time + (clock(time) ? ' ET' : '');
     return s;
   }
   function rowHTML(id, timeHTML, titleHTML, previewHTML, extra) {
-    const mark = (window.Marks  Marks.cardClass(id)) || '';
+    const mark = (window.Marks && Marks.cardClass(id)) || '';
     return `<button type="button" class="agenda-row${extra || ''}${mark}" id="${escape(id)}" role="option" aria-selected="false" tabindex="-1">${timeHTML}<span class="row-body"><span class="row-title">${titleHTML}</span><span class="row-preview">${previewHTML}</span></span></button>`;
   }
   function srcLine(u) {
@@ -72,7 +72,7 @@
     return `<p class="bio-src">Source: <a href="${escape(u)}" target="_blank" rel="noopener">${escape(host)}</a></p>`;
   }
   function bioHTML(sections) {
-    const list = (sections || []).filter(s => s  s.text);
+    const list = (sections || []).filter(s => s && s.text);
     if (!list.length) return '';
     return `<section class="read-bio">${list.map(s => `<h3>${escape(s.title || 'About')}</h3><p>${escape(s.text)}</p>${srcLine(s.source)}`).join('')}</section>`;
   }
@@ -82,8 +82,8 @@
     return `<div class="read-cals"><button type="button" class="b ics" data-id="${escape(id)}" aria-label="Add to Apple Calendar" title="Add to Apple Calendar">${APPLE}<span>Apple</span></button><a class="b gcal" data-id="${escape(id)}" href="${escape(href || '#')}" target="_blank" rel="noopener" aria-label="Add to Google Calendar" title="Add to Google Calendar">${GOOGLE}<span>Google</span></a></div>`;
   }
   function ticketsHTML(href, label, affiliate) {
-    const rel = affiliate  'sponsored noopener' : 'noopener';
-    const note = affiliate  '<p class="read-ftc">Affiliate link. We may earn a small commission at no extra cost to you. <a href="about.html#disclosure">Learn more</a>.</p>' : '';
+    const rel = affiliate ? 'sponsored noopener' : 'noopener';
+    const note = affiliate ? '<p class="read-ftc">Affiliate link. We may earn a small commission at no extra cost to you. <a href="about.html#disclosure">Learn more</a>.</p>' : '';
     return `<p class="read-cta"><a class="b primary read-tickets" href="${escape(href)}" target="_blank" rel="${rel}">${escape(label || 'Tickets')}</a></p>${note}`;
   }
   function scrollRowInto(row) {
@@ -99,9 +99,9 @@
   // Put the selected agenda row at the top of the middle column. A sticky day header stays above it.
   function scrollRowToTop(row) {
     const pane = row.closest('.listpane');
-    const head = row.closest('.day')  row.closest('.day').querySelector('.day-h');
-    const sticky = head  getComputedStyle(head).position === 'sticky';
-    const headH = sticky  head.getBoundingClientRect().height : 0;
+    const head = row.closest('.day') && row.closest('.day').querySelector('.day-h');
+    const sticky = head && getComputedStyle(head).position === 'sticky';
+    const headH = sticky ? head.getBoundingClientRect().height : 0;
     if (!pane || pane.scrollHeight <= pane.clientHeight + 4) {
       row.scrollIntoView({ block: 'start', inline: 'nearest' });
       if (headH) window.scrollBy(0, -headH);
@@ -120,34 +120,34 @@
     const flashed = new Set();
     const hashNow = () => location.hash.replace(/^#/, '');
     const opening = hashNow();
-    if (opening  opts.weekOf  opts.weekOf(opening)) {
+    if (opening && opts.weekOf && opts.weekOf(opening)) {
       week = opts.weekOf(opening);
       selected = opening;
       detailOpen = true;
     }
     function paintRail() {
-      const inR = !!(opts.inRange  opts.inRange());
+      const inR = !!(opts.inRange && opts.inRange());
       rail.querySelectorAll('.rail-btn').forEach(b => {
-        b.setAttribute('aria-pressed', !inR  b.dataset.week === week  'true' : 'false');
+        b.setAttribute('aria-pressed', !inR && b.dataset.week === week ? 'true' : 'false');
       });
     }
     function showDetail() {
-      const reading = !desktop()  detailOpen  !!selected;
+      const reading = !desktop() && detailOpen && !!selected;
       document.body.classList.toggle('is-reading', reading);
     }
     function markRows() {
       agenda.querySelectorAll('.agenda-row').forEach(r => {
         const on = r.id === selected;
-        r.setAttribute('aria-selected', on  'true' : 'false');
-        r.tabIndex = on  0 : -1;
+        r.setAttribute('aria-selected', on ? 'true' : 'false');
+        r.tabIndex = on ? 0 : -1;
       });
     }
     function writeDetail() {
-      const html = selected  opts.detail  opts.detail(selected) : '';
-      read.innerHTML = html || (opts.emptyDetail  opts.emptyDetail() : '<p class="read-empty">Select a listing.</p>');
+      const html = selected && opts.detail ? opts.detail(selected) : '';
+      read.innerHTML = html || (opts.emptyDetail ? opts.emptyDetail() : '<p class="read-empty">Select a listing.</p>');
     }
     function setHash(id) {
-      const next = id  '#' + id : '';
+      const next = id ? '#' + id : '';
       if (location.hash === next) return;
       history.replaceState(null, '', location.pathname + location.search + next);
     }
@@ -159,48 +159,48 @@
       markRows();
       writeDetail();
       if (o.hash) setHash(selected);
-      const row = selected  document.getElementById(selected);
+      const row = selected && document.getElementById(selected);
       if (o.toTop) pinTop = true;
-      if (o.toTop  row) scrollRowToTop(row);
-      else if (o.scroll  row) scrollRowInto(row);
+      if (o.toTop && row) scrollRowToTop(row);
+      else if (o.scroll && row) scrollRowInto(row);
       showDetail();
-      if (o.focus === 'row'  row) row.focus({ preventScroll: true });
-      if (o.focus === 'back'  !desktop()  back) back.focus({ preventScroll: true });
+      if (o.focus === 'row' && row) row.focus({ preventScroll: true });
+      if (o.focus === 'back' && !desktop() && back) back.focus({ preventScroll: true });
     }
     function openId(id, extra) {
       extra = extra || {};
       if (!id || !opts.weekOf || !opts.weekOf(id)) return false;
       if (!document.getElementById(id)) {
-        const inR = !!(opts.inRange  opts.inRange());
+        const inR = !!(opts.inRange && opts.inRange());
         week = opts.weekOf(id);
         selected = id;
         detailOpen = true;
-        if (inR  opts.clearRange) opts.clearRange();
+        if (inR && opts.clearRange) opts.clearRange();
         else if (opts.render) opts.render();
         if (!document.getElementById(id)) return false;
       }
-      select(id, { open: true, hash: true, scroll: !extra.toTop, toTop: !!extra.toTop, focus: desktop()  'row' : 'back' });
+      select(id, { open: true, hash: true, scroll: !extra.toTop, toTop: !!extra.toTop, focus: desktop() ? 'row' : 'back' });
       return true;
     }
     rail.addEventListener('click', ev => {
       const b = ev.target.closest('.rail-btn');
       if (!b) return;
       const next = b.dataset.week;
-      const inR = !!(opts.inRange  opts.inRange());
-      if (!inR  next === week) return;
+      const inR = !!(opts.inRange && opts.inRange());
+      if (!inR && next === week) return;
       week = next;
       selected = '';
       detailOpen = false;
       const list = document.querySelector('.listpane');
       if (list) list.scrollTop = 0;
-      if (inR  opts.clearRange) opts.clearRange();
+      if (inR && opts.clearRange) opts.clearRange();
       else if (opts.render) opts.render();
     });
     agenda.addEventListener('click', ev => {
       const row = ev.target.closest('.agenda-row');
       if (!row) return;
       pinTop = false;
-      select(row.id, { open: true, hash: true, scroll: desktop(), focus: desktop()  'row' : 'back' });
+      select(row.id, { open: true, hash: true, scroll: desktop(), focus: desktop() ? 'row' : 'back' });
     });
     agenda.addEventListener('keydown', ev => {
       if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
@@ -208,8 +208,8 @@
       if (!rows.length) return;
       const i = rows.findIndex(r => r.id === selected);
       let n = i;
-      if (ev.key === 'ArrowDown') n = Math.min(rows.length - 1, (i < 0  -1 : i) + 1);
-      else if (ev.key === 'ArrowUp') n = Math.max(0, i < 0  0 : i - 1);
+      if (ev.key === 'ArrowDown') n = Math.min(rows.length - 1, (i < 0 ? -1 : i) + 1);
+      else if (ev.key === 'ArrowUp') n = Math.max(0, i < 0 ? 0 : i - 1);
       else if (ev.key === 'Home') n = 0;
       else if (ev.key === 'End') n = rows.length - 1;
       else return;
@@ -221,8 +221,8 @@
     if (back) back.addEventListener('click', () => {
       detailOpen = false;
       showDetail();
-      const row = selected  document.getElementById(selected);
-      if (row  pinTop) scrollRowToTop(row);
+      const row = selected && document.getElementById(selected);
+      if (row && pinTop) scrollRowToTop(row);
       if (row) row.focus({ preventScroll: true });
     });
     document.addEventListener('keydown', ev => {
@@ -235,8 +235,8 @@
     window.addEventListener('hashchange', () => {
       const id = hashNow();
       if (!id) return;
-      if (id === selected  document.getElementById(id)) {
-        if (!desktop()  !detailOpen) select(id, { open: true, focus: 'back' });
+      if (id === selected && document.getElementById(id)) {
+        if (!desktop() && !detailOpen) select(id, { open: true, focus: 'back' });
         return;
       }
       openId(id);
@@ -246,14 +246,14 @@
       if (opts.listLabel) agenda.setAttribute('aria-label', opts.listLabel());
       if (!selected || ids.indexOf(selected) === -1) {
         const hash = hashNow();
-        if (hash  ids.indexOf(hash) !== -1) { selected = hash; detailOpen = true; }
+        if (hash && ids.indexOf(hash) !== -1) { selected = hash; detailOpen = true; }
         else selected = ids[0] || '';
       }
       markRows();
       writeDetail();
       showDetail();
       const hash = hashNow();
-      if (hash  hash === selected  !flashed.has(hash)) {
+      if (hash && hash === selected && !flashed.has(hash)) {
         flashed.add(hash);
         const row = document.getElementById(selected);
         if (row) { row.classList.add('flash'); setTimeout(() => row.classList.remove('flash'), 2200); }
