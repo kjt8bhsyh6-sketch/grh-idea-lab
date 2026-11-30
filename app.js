@@ -4,7 +4,7 @@
 
 
   const C = (typeof CONFIG !== 'undefined' && CONFIG) || {}, NEW_DAYS = C.NEW_DAYS || 7, SITE = C.SITE_URL || location.href.split('#')[0];
-  const $ = s => document.querySelector(s);
+const $ = s => document.querySelector(s);
   const h = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const escRe = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   // Security: card links must be http(s); anything else (e.g. javascript:) becomes '#'.
@@ -117,8 +117,19 @@
   }
 
 
-  // Category chips derived strictly from existing genre values; only categories with listings render.
+  // Categories with emoji icons (Community excludes "Talk" so Film & Talk keeps its current category).
   const CAT_ORDER = ['Music', 'Comedy', 'Classical & Choral', 'Theater & Arts', 'Family', 'Arena & Sports', 'Food & Drink', 'Outdoors', 'Community'];
+  const CAT_ICON = {
+    Music: '🎸',
+    Comedy: '🎤',
+    'Classical & Choral': '🎻',
+    'Theater & Arts': '🎭',
+    Family: '👨‍👩‍👧',
+    'Arena & Sports': '🏟️',
+    'Food & Drink': '🍽️',
+    Outdoors: '🌲',
+    Community: '🏛️'
+  };
   function categoryOf(genre) {
     const g = String(genre || '').trim();
     if (/comedy|stand-?up|improv/i.test(g)) return 'Comedy';
@@ -134,30 +145,25 @@
   }
 
 
-  // ---- populate filter dropdowns, category chips & autocomplete datalist ----
+  // ---- populate town buttons, drawer dropdowns & autocomplete datalist ----
   const uniq = vals => [...new Set(vals)].sort();
   const fill = (sel, vals) => sel.insertAdjacentHTML('beforeend', vals.map(v => `<option value="${h(v)}">${h(v)}</option>`).join(''));
   const towns = uniq(shows.map(c => townOf(c.venue))).sort((a, b) => a === TOWN_UNKNOWN ? 1 : (b === TOWN_UNKNOWN ? -1 : a.localeCompare(b)));
   const knownTowns = towns.filter(t => t !== TOWN_UNKNOWN).sort((a, b) => b.length - a.length);
-  fill($('#f-town'), towns);
   fill($('#f-venue'), uniq(shows.map(c => c.venue)));
   fill($('#f-genre'), uniq(shows.map(c => c.genre)));
 
 
-  const presentCats = CAT_ORDER.filter(cat => shows.some(c => categoryOf(c.genre) === cat));
-  const catWrap = $('#f-cat');
-  if (catWrap) {
-    catWrap.innerHTML = `<button type="button" class="chip on" data-cat="" aria-pressed="true">All</button>` +
-      presentCats.map(cat => `<button type="button" class="chip" data-cat="${h(cat)}" aria-pressed="false">${h(cat)}</button>`).join('');
+  const townListEl = $('#f-town-list');
+  if (townListEl) {
+    townListEl.innerHTML = `<button type="button" class="chip on" data-town="" aria-pressed="true">All towns</button>` +
+      towns.map(tw => `<button type="button" class="chip" data-town="${h(tw)}" aria-pressed="false">${h(tw)}</button>`).join('');
   }
+  const presentCats = CAT_ORDER.filter(cat => shows.some(c => categoryOf(c.genre) === cat));
   const suggestEl = $('#f-suggest');
   if (suggestEl) {
     const upcomingAll = shows.filter(c => endOf(c) >= today);
-    const sugItems = uniq([
-      ...knownTowns,
-      ...upcomingAll.map(c => c.venue),
-      ...upcomingAll.map(c => c.artist)
-    ]);
+    const sugItems = uniq([...knownTowns, ...upcomingAll.map(c => c.venue), ...upcomingAll.map(c => c.artist)]);
     suggestEl.innerHTML = sugItems.map(v => `<option value="${h(v)}"></option>`).join('');
   }
 
@@ -294,7 +300,6 @@
     };
 
 
-    // 1) Explicit date phrases first ("on friday", "this weekend", "dec 12", etc.)
     strip(/\b(on|this|next)\s+weekend\b/i, 'date', m => {
       const base = shortcutRange('weekend');
       if (m[1].toLowerCase() === 'next') { range = [addDays(base.range[0], 7), addDays(base.range[1], 7)]; dateLabel = 'Next weekend'; }
@@ -323,33 +328,20 @@
     });
 
 
-    // 2) Price words ("free", "no cover", "under 20", "cheap")
     if (!strip(/\b(?:free|no\s+cover)\b/i, 'price', () => { price = 'free'; return true; })) {
       strip(/\b(?:under\s*\$?\s*20|cheap)\b/i, 'price', () => { price = 'under20'; return true; });
     }
-
-
-    // 3) Age words ("all ages", "21+", "18+")
     if (!strip(/\ball[\s-]?ages\b/i, 'age', () => { age = 'all-ages'; return true; })) {
       if (!strip(/\b21\s*\+/i, 'age', () => { age = '21+'; return true; })) {
         strip(/\b18\s*\+/i, 'age', () => { age = '18+'; return true; });
       }
     }
-
-
-    // 4) Town names dynamically from VENUES (longest first)
     for (const tw of knownTowns) {
       if (strip(new RegExp('\\b' + escRe(tw) + '\\b', 'i'), 'town', () => { town = tw; return true; })) break;
     }
-
-
-    // 5) Category words (only when present in data)
     for (const cp of CAT_QUERY_PATTERNS) {
       if (presentCats.includes(cp.cat) && strip(cp.re, 'cat', () => { cat = cp.cat; return true; })) break;
     }
-
-
-    // 6) Bare "weekend" or bare weekday ONLY when it is the entire remaining query
     if (!range) {
       strip(/^\s*weekend\s*$/i, 'date', () => { const r = shortcutRange('weekend'); range = r.range; dateLabel = r.label; whenKey = 'weekend'; return true; });
     }
@@ -361,8 +353,6 @@
         range = [iso, iso]; dateLabel = fmt(iso); return true;
       });
     }
-
-
     return { range, dateLabel, whenKey, town, price, age, cat, remainder: text, matched };
   }
 
@@ -465,14 +455,45 @@
     : '<li>Nothing new yet.</li>';
 
 
-  const qEl = $('#f-q'), townEl = $('#f-town'), venueEl = $('#f-venue'), genreEl = $('#f-genre');
-  const priceEl = $('#f-price'), ageEl = $('#f-age'), mineEl = $('#f-mine'), newEl = $('#f-new');
-  const whenWrap = $('#f-when'), activeWrap = $('#f-active');
+  const qEl = $('#f-q'), venueEl = $('#f-venue'), genreEl = $('#f-genre');
+  const ageEl = $('#f-age'), mineEl = $('#f-mine'), newEl = $('#f-new');
+  const whenWrap = $('#f-when'), catWrap = $('#f-cat'), activeWrap = $('#f-active'), priceListEl = $('#f-price-list');
+  const popPairs = [
+    { btn: $('#p-when-btn'), pop: $('#p-when') },
+    { btn: $('#p-where-btn'), pop: $('#p-where') },
+    { btn: $('#p-price-btn'), pop: $('#p-price') }
+  ];
+  const moreBtn = $('#f-more-btn'), drawerEl = $('#f-drawer'), backdropEl = $('#f-backdrop'), drawerCloseBtn = $('#f-drawer-close');
 
 
-  let whenState = '', catState = '';
+  let whenState = '', townState = '', priceState = '', catState = '';
   const qDriven = { town: false, price: false, age: false, cat: false, when: false };
   let lastParsed = parseQuery('');
+
+
+  function closePopovers() {
+    popPairs.forEach(({ btn, pop }) => {
+      if (pop) pop.hidden = true;
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    });
+  }
+  function openPopover(targetBtn, targetPop) {
+    const wasOpen = !targetPop.hidden;
+    closePopovers();
+    if (!wasOpen) {
+      targetPop.hidden = false;
+      targetBtn.setAttribute('aria-expanded', 'true');
+    }
+  }
+  function setDrawer(open) {
+    if (!drawerEl || !backdropEl) return;
+    if (open) closePopovers();
+    drawerEl.hidden = !open;
+    backdropEl.hidden = !open;
+    if (moreBtn) moreBtn.setAttribute('aria-expanded', String(open));
+    if (open && drawerCloseBtn) drawerCloseBtn.focus();
+    else if (!open && moreBtn) moreBtn.focus();
+  }
 
 
   function setWhenUI(val) {
@@ -484,11 +505,20 @@
       b.setAttribute('aria-pressed', String(on));
     });
   }
-  function setCatUI(val) {
-    catState = val || '';
-    if (!catWrap) return;
-    catWrap.querySelectorAll('button[data-cat]').forEach(b => {
-      const on = b.dataset.cat === catState;
+  function setTownUI(val) {
+    townState = val || '';
+    if (!townListEl) return;
+    townListEl.querySelectorAll('button[data-town]').forEach(b => {
+      const on = b.dataset.town === townState;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  function setPriceUI(val) {
+    priceState = val || '';
+    if (!priceListEl) return;
+    priceListEl.querySelectorAll('button[data-price]').forEach(b => {
+      const on = b.dataset.price === priceState;
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', String(on));
     });
@@ -510,13 +540,13 @@
     const rawWhen = (p.get('when') || '').toLowerCase();
     setWhenUI(['tonight', 'weekend', 'next7'].includes(rawWhen) ? rawWhen : '');
     const rawCat = (p.get('cat') || '').toLowerCase();
-    const matchedCat = presentCats.find(cat => cat.toLowerCase() === rawCat) || '';
-    setCatUI(matchedCat);
-    setSelectIfValid(townEl, p.get('town'), true);
+    catState = presentCats.find(cat => cat.toLowerCase() === rawCat) || '';
+    const rawTown = (p.get('town') || '').toLowerCase();
+    setTownUI(towns.find(tw => tw.toLowerCase() === rawTown) || '');
     setSelectIfValid(venueEl, p.get('venue'), true);
     setSelectIfValid(genreEl, p.get('genre'), true);
-    const rawPrice = p.get('price') || (p.get('free') === '1' ? 'free' : '');
-    setSelectIfValid(priceEl, rawPrice, true);
+    const rawPrice = (p.get('price') || (p.get('free') === '1' ? 'free' : '')).toLowerCase();
+    setPriceUI(['free', 'under20', 'unknown'].includes(rawPrice) ? rawPrice : '');
     setSelectIfValid(ageEl, p.get('age'), true);
     setSelectIfValid(mineEl, p.get('mine'), true);
     if (newEl) newEl.checked = p.get('new') === '1';
@@ -530,10 +560,10 @@
     setOrDel('q', qEl ? qEl.value.trim() : '');
     setOrDel('when', whenState);
     setOrDel('cat', catState);
-    setOrDel('town', townEl ? townEl.value : '');
+    setOrDel('town', townState);
     setOrDel('venue', venueEl ? venueEl.value : '');
     setOrDel('genre', genreEl ? genreEl.value : '');
-    setOrDel('price', priceEl ? priceEl.value : '');
+    setOrDel('price', priceState);
     p.delete('free');
     setOrDel('age', ageEl ? ageEl.value : '');
     setOrDel('mine', mineEl ? mineEl.value : '');
@@ -550,18 +580,58 @@
 
 
   function syncQueryToControls(parsed) {
-    const syncSel = (el, key, val) => {
-      if (!el) return;
-      if (val && (!el.value || qDriven[key])) { el.value = val; qDriven[key] = true; }
-      else if (!val && qDriven[key]) { el.value = ''; qDriven[key] = false; }
-    };
-    syncSel(townEl, 'town', parsed.town);
-    syncSel(priceEl, 'price', parsed.price);
-    syncSel(ageEl, 'age', parsed.age);
-    if (parsed.cat && (!catState || qDriven.cat)) { setCatUI(parsed.cat); qDriven.cat = true; }
-    else if (!parsed.cat && qDriven.cat) { setCatUI(''); qDriven.cat = false; }
+    if (parsed.town && (!townState || qDriven.town)) { setTownUI(parsed.town); qDriven.town = true; }
+    else if (!parsed.town && qDriven.town) { setTownUI(''); qDriven.town = false; }
+    if (parsed.price && (!priceState || qDriven.price)) { setPriceUI(parsed.price); qDriven.price = true; }
+    else if (!parsed.price && qDriven.price) { setPriceUI(''); qDriven.price = false; }
+    if (ageEl) {
+      if (parsed.age && (!ageEl.value || qDriven.age)) { ageEl.value = parsed.age; qDriven.age = true; }
+      else if (!parsed.age && qDriven.age) { ageEl.value = ''; qDriven.age = false; }
+    }
+    if (parsed.cat && (!catState || qDriven.cat)) { catState = parsed.cat; qDriven.cat = true; }
+    else if (!parsed.cat && qDriven.cat) { catState = ''; qDriven.cat = false; }
     if (parsed.whenKey && (!whenState || qDriven.when)) { setWhenUI(parsed.whenKey); qDriven.when = true; }
     else if (!parsed.whenKey && qDriven.when) { setWhenUI(''); qDriven.when = false; }
+  }
+
+
+  function updateToolbarLabels(activeDateLabel, moreCount) {
+    const wb = $('#p-when-btn'), wh = $('#p-where-btn'), pb = $('#p-price-btn');
+    if (wb) {
+      wb.textContent = (activeDateLabel ? `When: ${activeDateLabel}` : 'When') + ' ▾';
+      wb.classList.toggle('on', !!activeDateLabel);
+    }
+    if (wh) {
+      wh.textContent = (townState ? `Where: ${townState}` : 'Where') + ' ▾';
+      wh.classList.toggle('on', !!townState);
+    }
+    if (pb) {
+      const pl = priceState === 'free' ? 'Free' : (priceState === 'under20' ? 'Under $20' : (priceState === 'unknown' ? 'Unknown' : ''));
+      pb.textContent = (pl ? `Price: ${pl}` : 'Price') + ' ▾';
+      pb.classList.toggle('on', !!priceState);
+    }
+    if (moreBtn) {
+      moreBtn.textContent = moreCount ? `More filters (${moreCount})` : 'More filters';
+      moreBtn.classList.toggle('on', moreCount > 0);
+    }
+  }
+
+
+  function renderCategoryBar(catBaseList, activeCat) {
+    if (!catWrap) return;
+    const tally = new Map();
+    catBaseList.forEach(c => {
+      const k = categoryOf(c.genre);
+      tally.set(k, (tally.get(k) || 0) + 1);
+    });
+    const sorted = [...tally.entries()].filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    catWrap.innerHTML =
+      `<button type="button" class="chip${!activeCat ? ' on' : ''}" data-cat="" aria-pressed="${!activeCat}">All ${catBaseList.length}</button>` +
+      sorted.map(([cat, n]) => {
+        const on = activeCat === cat;
+        const icon = CAT_ICON[cat] || '🎵';
+        return `<button type="button" class="chip${on ? ' on' : ''}" data-cat="${h(cat)}" aria-pressed="${on}">${icon} ${h(cat)} ${n}</button>`;
+      }).join('');
   }
 
 
@@ -570,7 +640,7 @@
     const pills = [];
     if (state.when) pills.push({ key: 'when', label: shortcutRange(state.when).label });
     else if (state.dateLabel) pills.push({ key: 'date', label: state.dateLabel });
-    if (state.cat) pills.push({ key: 'cat', label: state.cat });
+    if (state.cat) pills.push({ key: 'cat', label: `${CAT_ICON[state.cat] || ''} ${state.cat}`.trim() });
     if (state.town) pills.push({ key: 'town', label: state.town });
     if (state.venue) pills.push({ key: 'venue', label: state.venue });
     if (state.genre) pills.push({ key: 'genre', label: state.genre });
@@ -580,7 +650,9 @@
     if (state.mine) pills.push({ key: 'mine', label: state.mine === 'going' ? 'Going' : (state.mine === 'interested' ? 'Interested' : 'My shows') });
     if (state.remText) pills.push({ key: 'q', label: `"${state.remText}"` });
     activeWrap.hidden = !pills.length;
-    activeWrap.innerHTML = pills.map(p => `<button type="button" class="chip on" data-drop="${h(p.key)}" aria-label="Remove ${h(p.label)} filter">${h(p.label)} ×</button>`).join('');
+    if (!pills.length) { activeWrap.innerHTML = ''; return; }
+    activeWrap.innerHTML = pills.map(p => `<button type="button" class="chip on" data-drop="${h(p.key)}" aria-label="Remove ${h(p.label)} filter">${h(p.label)} ×</button>`).join('') +
+      `<button type="button" class="chip" data-reset="1">Clear all</button>`;
   }
 
 
@@ -591,10 +663,10 @@
     syncQueryToControls(parsed);
 
 
-    const t = (townEl && townEl.value) || parsed.town;
+    const t = townState || parsed.town;
     const v = venueEl.value, g = genreEl.value;
     const cat = catState || parsed.cat;
-    const pr = (priceEl && priceEl.value) || parsed.price;
+    const pr = priceState || parsed.price;
     const ag = (ageEl && ageEl.value) || parsed.age;
     const mine = mineEl.value, nw = newEl.checked;
     const qNorm = norm(parsed.remainder);
@@ -613,7 +685,8 @@
       return true;
     };
     const ageOk = c => !ag || ageInfo(c).code === ag;
-    const structOk = c => townOk(c) && (!v || c.venue === v) && catOk(c) && genreOk(c) && priceOk(c) && ageOk(c) && Marks.match(cid(c), mine) && (!nw || isNew(c));
+    const nonCatOk = c => townOk(c) && (!v || c.venue === v) && genreOk(c) && priceOk(c) && ageOk(c) && Marks.match(cid(c), mine) && (!nw || isNew(c));
+    const structOk = c => nonCatOk(c) && catOk(c);
 
 
     const customRg = range();
@@ -622,13 +695,13 @@
     const activeRg = customRg || (shortRg && shortRg.range) || (typedRg && typedRg.range) || null;
     const activeLabel = customRg ? `${md(customRg[0])} to ${md(customRg[1])}` : (shortRg ? shortRg.label : (typedRg ? typedRg.label : ''));
     const inR = !!activeRg, wk = pane.week();
-    const hasFilter = !!(t || v || cat || g || pr || ag || mine || nw || qToks.length || whenState || typedRg);
+    const hasFilter = !!(t || v || cat || g || pr || ag || mine || nw || qToks.length || whenState || typedRg || customRg);
 
 
-    const matchList = (pool, allowFuzzy) => {
+    const matchWith = (pool, pred, allowFuzzy) => {
       const out = [];
       for (const c of pool) {
-        if (!structOk(c)) continue;
+        if (!pred(c)) continue;
         const sc = scoreShow(c, qToks, qNorm, allowFuzzy);
         if (sc) out.push({ c, sc });
       }
@@ -639,17 +712,18 @@
 
     const upcoming = w => shows.filter(c => c.week === w && endOf(c) >= today);
     const all = inR ? shows.filter(c => c.date <= activeRg[1] && endOf(c) >= activeRg[0]) : upcoming(wk);
-    let scored = matchList(all, false);
+    let scored = matchWith(all, structOk, false);
     let usedFuzzy = false;
     if (!scored.length && qToks.length) {
-      scored = matchList(all, true);
+      scored = matchWith(all, structOk, true);
       if (scored.length) usedFuzzy = true;
     }
     const list = scored.map(x => x.c);
+    const catBase = matchWith(all, nonCatOk, usedFuzzy).map(x => x.c);
     const counts = {
-      this: matchList(upcoming('this'), usedFuzzy).length,
-      next: matchList(upcoming('next'), usedFuzzy).length,
-      later: matchList(upcoming('later'), usedFuzzy).length
+      this: matchWith(upcoming('this'), structOk, usedFuzzy).length,
+      next: matchWith(upcoming('next'), structOk, usedFuzzy).length,
+      later: matchWith(upcoming('later'), structOk, usedFuzzy).length
     };
 
 
@@ -662,9 +736,12 @@
     }
 
 
+    const moreCount = [v, g, ag, mine, nw ? '1' : ''].filter(Boolean).length;
+    updateToolbarLabels(activeLabel, moreCount);
+    renderCategoryBar(catBase, cat);
     renderActivePills({
       when: whenState,
-      dateLabel: !whenState && typedRg ? typedRg.label : '',
+      dateLabel: !whenState && (customRg || typedRg) ? activeLabel : '',
       cat,
       town: t,
       venue: v,
@@ -675,6 +752,8 @@
       mine,
       remText: qToks.length ? parsed.remainder : ''
     });
+
+
     $('.subtitle').textContent = inR ? (customRg ? `Shows from ${activeLabel}` : `Concerts, ${activeLabel}`) : `Concerts, ${WEEK_NAME[wk]}`;
 
 
@@ -710,7 +789,7 @@
       }
     } else {
       const upcomingPool = shows.filter(c => endOf(c) >= today);
-      const otherMatched = inR ? matchList(upcomingPool, true).map(x => x.c) : [];
+      const otherMatched = inR ? matchWith(upcomingPool, structOk, true).map(x => x.c) : [];
       const near = inR ? nearestDates(activeRg[0], otherMatched) : [];
       const hasOtherFilters = !!(t || v || cat || g || pr || ag || mine || nw || qToks.length);
       let html = '';
@@ -747,22 +826,23 @@
 
   function clearAll() {
     Object.keys(qDriven).forEach(k => { qDriven[k] = false; });
-    if (townEl) townEl.value = '';
+    setTownUI('');
+    setPriceUI('');
+    setWhenUI('');
+    catState = '';
     venueEl.value = genreEl.value = '';
-    if (priceEl) priceEl.value = '';
     if (ageEl) ageEl.value = '';
     mineEl.value = '';
     newEl.checked = false;
     if (qEl) qEl.value = '';
-    setWhenUI('');
-    setCatUI('');
     if (range()) { lockWeek = true; $('#r-back').click(); lockWeek = false; }
+    closePopovers();
     render('push');
   }
 
 
-  // ---- date range picker ("Looking for something further out?"): shared code in date-range.js ----
-  const DR = DateRange.init({ today, lastDate: shows.map(endOf).sort().pop(), onChange: () => { if (range() && whenState) { setWhenUI(''); qDriven.when = false; } render('replace'); }, toast: m => toast(m) }), range = DR.range, md = DR.md;
+  // ---- date range picker inside When popover: shared code in date-range.js ----
+  const DR = DateRange.init({ today, lastDate: shows.map(endOf).sort().pop(), onChange: () => { if (range() && whenState) { setWhenUI(''); qDriven.when = false; } closePopovers(); render('replace'); }, toast: m => toast(m) }), range = DR.range, md = DR.md;
   pane = GRPane.attach({
     weekOf: id => { const c = shows.find(c => cid(c) === id); return c ? c.week : null; },
     inRange: () => !!(range() || whenState),
@@ -774,9 +854,28 @@
   });
 
 
+  // ---- popover & drawer interactions ----
+  popPairs.forEach(({ btn, pop }) => {
+    if (btn && pop) btn.addEventListener('click', ev => { ev.stopPropagation(); openPopover(btn, pop); });
+  });
+  document.addEventListener('click', ev => {
+    if (!ev.target.closest('.fbar-item')) closePopovers();
+  });
+  if (moreBtn) moreBtn.addEventListener('click', () => setDrawer(drawerEl.hidden));
+  if (drawerCloseBtn) drawerCloseBtn.addEventListener('click', () => setDrawer(false));
+  if (backdropEl) backdropEl.addEventListener('click', () => setDrawer(false));
+  document.addEventListener('keydown', ev => {
+    if (ev.key === 'Escape') {
+      if (drawerEl && !drawerEl.hidden) { setDrawer(false); return; }
+      if (popPairs.some(x => x.pop && !x.pop.hidden)) { closePopovers(); return; }
+    }
+    if (ev.key === '/' && !ev.metaKey && !ev.ctrlKey && !ev.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement && document.activeElement.tagName) || '')) {
+      if (qEl) { ev.preventDefault(); qEl.focus(); qEl.select(); }
+    }
+  });
+
+
   $('#r-back').addEventListener('click', () => { if (!lockWeek) pane.setWeek('this'); }, true);
-  if (townEl) townEl.addEventListener('change', () => { qDriven.town = false; if (qEl && lastParsed.matched.town && !townEl.value) qEl.value = removePhrase(qEl.value, lastParsed.matched.town); render('push'); });
-  if (priceEl) priceEl.addEventListener('change', () => { qDriven.price = false; if (qEl && lastParsed.matched.price && !priceEl.value) qEl.value = removePhrase(qEl.value, lastParsed.matched.price); render('push'); });
   if (ageEl) ageEl.addEventListener('change', () => { qDriven.age = false; if (qEl && lastParsed.matched.age && !ageEl.value) qEl.value = removePhrase(qEl.value, lastParsed.matched.age); render('push'); });
   [venueEl, genreEl, mineEl, newEl].forEach(x => x && x.addEventListener('change', () => render('push')));
   if (qEl) {
@@ -786,11 +885,6 @@
       else if (ev.key === 'Escape' && qEl.value) { qEl.value = ''; render('push'); }
     });
   }
-  document.addEventListener('keydown', ev => {
-    if (ev.key === '/' && !ev.metaKey && !ev.ctrlKey && !ev.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement && document.activeElement.tagName) || '')) {
-      if (qEl) { ev.preventDefault(); qEl.focus(); qEl.select(); }
-    }
-  });
   if (whenWrap) {
     whenWrap.addEventListener('click', ev => {
       const b = ev.target.closest('button[data-when]'); if (!b) return;
@@ -799,6 +893,29 @@
       if (!next && qEl && lastParsed.matched.date) qEl.value = removePhrase(qEl.value, lastParsed.matched.date);
       if (next && range()) { lockWeek = true; $('#r-back').click(); lockWeek = false; }
       setWhenUI(next);
+      closePopovers();
+      render('push');
+    });
+  }
+  if (townListEl) {
+    townListEl.addEventListener('click', ev => {
+      const b = ev.target.closest('button[data-town]'); if (!b) return;
+      const next = townState === b.dataset.town ? '' : b.dataset.town;
+      qDriven.town = false;
+      if (!next && qEl && lastParsed.matched.town) qEl.value = removePhrase(qEl.value, lastParsed.matched.town);
+      setTownUI(next);
+      closePopovers();
+      render('push');
+    });
+  }
+  if (priceListEl) {
+    priceListEl.addEventListener('click', ev => {
+      const b = ev.target.closest('button[data-price]'); if (!b) return;
+      const next = priceState === b.dataset.price ? '' : b.dataset.price;
+      qDriven.price = false;
+      if (!next && qEl && lastParsed.matched.price) qEl.value = removePhrase(qEl.value, lastParsed.matched.price);
+      setPriceUI(next);
+      closePopovers();
       render('push');
     });
   }
@@ -808,21 +925,22 @@
       const next = catState === b.dataset.cat ? '' : b.dataset.cat;
       qDriven.cat = false;
       if (!next && qEl && lastParsed.matched.cat) qEl.value = removePhrase(qEl.value, lastParsed.matched.cat);
-      setCatUI(next);
+      catState = next;
       render('push');
     });
   }
   if (activeWrap) {
     activeWrap.addEventListener('click', ev => {
+      if (ev.target.closest('button[data-reset]')) { clearAll(); return; }
       const b = ev.target.closest('button[data-drop]'); if (!b) return;
       const k = b.dataset.drop;
       if (k === 'when') { setWhenUI(''); qDriven.when = false; if (qEl && lastParsed.matched.date) qEl.value = removePhrase(qEl.value, lastParsed.matched.date); }
-      else if (k === 'date') { if (qEl && lastParsed.matched.date) qEl.value = removePhrase(qEl.value, lastParsed.matched.date); }
-      else if (k === 'cat') { setCatUI(''); qDriven.cat = false; if (qEl && lastParsed.matched.cat) qEl.value = removePhrase(qEl.value, lastParsed.matched.cat); }
-      else if (k === 'town' && townEl) { townEl.value = ''; qDriven.town = false; if (qEl && lastParsed.matched.town) qEl.value = removePhrase(qEl.value, lastParsed.matched.town); }
+      else if (k === 'date') { if (range()) { lockWeek = true; $('#r-back').click(); lockWeek = false; } if (qEl && lastParsed.matched.date) qEl.value = removePhrase(qEl.value, lastParsed.matched.date); }
+      else if (k === 'cat') { catState = ''; qDriven.cat = false; if (qEl && lastParsed.matched.cat) qEl.value = removePhrase(qEl.value, lastParsed.matched.cat); }
+      else if (k === 'town') { setTownUI(''); qDriven.town = false; if (qEl && lastParsed.matched.town) qEl.value = removePhrase(qEl.value, lastParsed.matched.town); }
       else if (k === 'venue') venueEl.value = '';
       else if (k === 'genre') genreEl.value = '';
-      else if (k === 'price' && priceEl) { priceEl.value = ''; qDriven.price = false; if (qEl && lastParsed.matched.price) qEl.value = removePhrase(qEl.value, lastParsed.matched.price); }
+      else if (k === 'price') { setPriceUI(''); qDriven.price = false; if (qEl && lastParsed.matched.price) qEl.value = removePhrase(qEl.value, lastParsed.matched.price); }
       else if (k === 'age' && ageEl) { ageEl.value = ''; qDriven.age = false; if (qEl && lastParsed.matched.age) qEl.value = removePhrase(qEl.value, lastParsed.matched.age); }
       else if (k === 'mine') mineEl.value = '';
       else if (k === 'new') newEl.checked = false;
@@ -830,7 +948,7 @@
       render('push');
     });
   }
-  $('#f-clear').addEventListener('click', clearAll);
+  $('#f-clear').addEventListener('click', () => { clearAll(); setDrawer(false); });
   $('#f-copy-link') && $('#f-copy-link').addEventListener('click', async () => {
     syncUrl(false);
     const url = location.href;
