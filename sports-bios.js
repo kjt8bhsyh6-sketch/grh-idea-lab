@@ -1,4 +1,4 @@
-// ===== SPORTS "WHO IS THIS" BIOS — shown by the "Who is this" button on sports.html =====
+// ===== SPORTS "WHO IS THIS?" BIOS — shown by the "Who is this?" button on sports.html =====
 // Key = team name EXACTLY as written in sports.js (TEAMS name, or a game's opponent). text = 2-3 plain sentences.
 // source = page the facts came from. Game cards show the home team, then the opponent if it has an entry. No entry = no button.
 const SW = 'https://en.wikipedia.org/wiki/';
@@ -20,7 +20,7 @@ const SPORTS_BIOS = {
   "South Bend Cubs": { text: "The South Bend Cubs are a Minor League Baseball team in South Bend, Indiana, and the High-A Midwest League affiliate of the Chicago Cubs. They play home games at Four Winds Field at Coveleski Stadium.", source: SW + "South_Bend_Cubs" },
   "Chicago Wolves": { text: "The Wolves are an AHL hockey team based in the Chicago area and the affiliate of the NHL's Carolina Hurricanes. They play home games at the Allstate Arena.", source: "https://en.wikipedia.org/wiki/Chicago_Wolves" },
   "Hamilton Hammers": { text: "The Hammers are an AHL hockey team based in Hamilton, Ontario, and the affiliate of the NHL's New York Islanders, who own the club. The team moved from Bridgeport for the 2026–27 season and plays at TD Coliseum.", source: "https://en.wikipedia.org/wiki/Hamilton_Hammers" },
-  "Toronto Marlies": { text: "The Marlies are the AHL affiliate of the NHL's Toronto Maple Leafs, owned by Maple Leaf Sports  Entertainment. They've played home games at Coca-Cola Coliseum since 2005.", source: "https://en.wikipedia.org/wiki/Toronto_Marlies" },
+  "Toronto Marlies": { text: "The Marlies are the AHL affiliate of the NHL's Toronto Maple Leafs, owned by Maple Leaf Sports & Entertainment. They've played home games at Coca-Cola Coliseum since 2005.", source: "https://en.wikipedia.org/wiki/Toronto_Marlies" },
   "Colorado Eagles": { text: "The Eagles are an AHL hockey team based in Loveland, Colorado, and the affiliate of the NHL's Colorado Avalanche. They joined the AHL in 2018 and play at the Blue Arena.", source: "https://en.wikipedia.org/wiki/Colorado_Eagles" },
   // --- opponents: basketball (NBA G League) ---
   "Sioux Falls Skyforce": { text: "The Skyforce are an NBA G League team from Sioux Falls, South Dakota, affiliated with the Miami Heat and playing at the Sanford Pentagon. They're the longest-running minor-league basketball team in the United States.", source: SW + "Sioux_Falls_Skyforce" },
