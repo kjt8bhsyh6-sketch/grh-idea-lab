@@ -609,7 +609,7 @@
       .filter(([cat, n]) => n > 0 || cat === activeCat)
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
     catWrap.innerHTML =
-      `<button type="button" class="${!activeCat ? 'on' : ''}" data-cat="" aria-pressed="${!activeCat}">All ${catBaseList.length}</button>` +
+      `<button type="button" class="${!activeCat ? 'on' : ''}" data-cat="" aria-pressed="${!activeCat}" aria-label="All ${catBaseList.filter(c => categoryOf(c.genre) !== 'Community').length}, excluding Community">All ${catBaseList.filter(c => categoryOf(c.genre) !== 'Community').length}</button>` +
       sorted.map(([cat, n]) => {
         const on = activeCat === cat;
         const icon = CAT_ICON[cat] || '🎵';
@@ -653,7 +653,9 @@
     const qToks = qNorm ? qNorm.split(' ').filter(w => w && !STOPWORDS.test(w)) : [];
 
     const genreOk = c => !g || c.genre === g || ((g === 'Classical' || g === 'Orchestral') && (c.genre === 'Classical' || c.genre === 'Orchestral'));
-    const catOk = c => !cat || categoryOf(c.genre) === cat;
+    // Default All (no category selected) and Just Announced omit Community
+    // so library and community programs don't flood the main list. Tap Community to see them.
+    const catOk = c => cat ? categoryOf(c.genre) === cat : categoryOf(c.genre) !== 'Community';
     const townOk = c => !t || townOf(c.venue) === t;
     const priceOk = c => {
       if (!pr) return true;
