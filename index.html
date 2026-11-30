@@ -3,18 +3,18 @@
 <link rel="stylesheet" href="style.css?v=202611300552"><link rel="alternate" type="text/calendar" title="All shows (iCal)" href="concerts.ics"><link rel="manifest" href="manifest.webmanifest?v=202611300552"><link rel="icon" href="https://grhappenings.com/icons/favicon.ico?v=202611300552" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="https://grhappenings.com/icons/favicon-32.png?v=202611300552"><link rel="apple-touch-icon" href="https://grhappenings.com/icons/apple-touch-icon.png?v=202611300552"><meta name="application-name" content="Grand Rapids Happenings"><meta name="apple-mobile-web-app-title" content="GR Happenings"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#14142a">
 <style>
 .filters{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px;width:100%!important;max-width:100%;box-sizing:border-box}
-.fbar-seg{display:flex;flex-wrap:wrap;width:100%;border:1px solid rgba(20,20,42,.24);border-radius:8px;background:#fff;position:relative;box-sizing:border-box}
+.fbar-seg{display:flex;flex-wrap:wrap;width:100%;border:1.5px solid #14142a;border-radius:8px;background:#fff;position:relative;box-sizing:border-box}
 .fbar-item{position:relative;flex:1 1 50%;display:flex;min-width:0;box-sizing:border-box}
-.fbar-btn{width:100%;min-height:44px;padding:8px 10px;border:0;border-radius:0;background:transparent;color:#14142a;font:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:inset -1px 0 0 rgba(20,20,42,.18),inset 0 -1px 0 rgba(20,20,42,.18)}
+.fbar-btn{width:100%;min-height:44px;padding:8px 10px;border:0;border-radius:0;background:transparent;color:#14142a;font:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:inset -1.5px 0 0 #14142a,inset 0 -1.5px 0 #14142a}
 .fbar-btn.on{background:#14142a;color:#fff}
 .fbar-item:nth-child(1)>.fbar-btn{border-top-left-radius:7px}
-.fbar-item:nth-child(2)>.fbar-btn{border-top-right-radius:7px;box-shadow:inset 0 -1px 0 rgba(20,20,42,.18)}
-.fbar-item:nth-child(3)>.fbar-btn{border-bottom-left-radius:7px;box-shadow:inset -1px 0 0 rgba(20,20,42,.18)}
+.fbar-item:nth-child(2)>.fbar-btn{border-top-right-radius:7px;box-shadow:inset 0 -1.5px 0 #14142a}
+.fbar-item:nth-child(3)>.fbar-btn{border-bottom-left-radius:7px;box-shadow:inset -1.5px 0 0 #14142a}
 .fbar-item:nth-child(4)>.fbar-btn{border-bottom-right-radius:7px;box-shadow:none}
 @media (min-width:560px){
   .fbar-seg{flex-wrap:nowrap}
   .fbar-item{flex:1 1 0}
-  .fbar-btn{box-shadow:inset -1px 0 0 rgba(20,20,42,.18)!important;border-radius:0!important}
+  .fbar-btn{box-shadow:inset -1.5px 0 0 #14142a!important;border-radius:0!important}
   .fbar-item:first-child>.fbar-btn{border-radius:7px 0 0 7px!important}
   .fbar-item:last-child>.fbar-btn{border-radius:0 7px 7px 0!important;box-shadow:none!important}
 }
@@ -29,8 +29,8 @@
 .fpop .r-dates label{display:flex;flex-direction:column;gap:4px;font-size:.9rem}
 .fpop .r-dates input{min-height:44px}
 .seg-cat-wrap{width:100%;max-width:100%;overflow-x:auto;padding:2px 0;scrollbar-width:thin;-webkit-overflow-scrolling:touch;box-sizing:border-box}
-.seg-cat{display:inline-flex;flex-wrap:nowrap;border:1px solid rgba(20,20,42,.24);border-radius:8px;overflow:hidden;background:#fff;vertical-align:top}
-.seg-cat button{min-height:44px;padding:8px 12px;border:0;border-right:1px solid rgba(20,20,42,.18);border-radius:0;background:transparent;color:#14142a;font:inherit;cursor:pointer;white-space:nowrap;flex:0 0 auto;display:inline-flex;align-items:center;gap:5px}
+.seg-cat{display:inline-flex;flex-wrap:nowrap;border:1.5px solid #14142a;border-radius:8px;overflow:hidden;background:#fff;vertical-align:top}
+.seg-cat button{min-height:44px;padding:8px 12px;border:0;border-right:1.5px solid #14142a;border-radius:0;background:transparent;color:#14142a;font:inherit;cursor:pointer;white-space:nowrap;flex:0 0 auto;display:inline-flex;align-items:center;gap:5px}
 .seg-cat button:last-child{border-right:0}
 .seg-cat button.on{background:#14142a;color:#fff}
 .ftag-bar{display:flex;flex-wrap:wrap;gap:6px;width:100%}
