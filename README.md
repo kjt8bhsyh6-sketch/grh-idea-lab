@@ -43,3 +43,7 @@ Aria ports approved ideas into `gr-concerts` through the normal pull request, th
 3. Work and commit on this repo. Push to `main` to update the preview.
 
 Do **not** connect the live `gr-concerts` folder, and do not add Cloudflare or production deploy keys to this project.
+
+## Icons and brand image
+
+The icon and cityscape image files are not stored in this repo (the upload path used to create it accepts text files only). The preview pages load those images from the live public site at `https://grhappenings.com/icons/` and `https://grhappenings.com/assets/brand/`. You can add local copies under `icons/` and `assets/brand/` later if you want the preview to work fully offline.
