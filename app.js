@@ -1,10 +1,8 @@
 // Page logic: renders shows, NEW badges, Just Announced, filters, favorites, calendar, sharing.
 // You normally never need to edit this file — edit concerts.js or config.js (seasonal events: seasonal.js + seasonal-app.js) instead.
 (function () {
-
-
   const C = (typeof CONFIG !== 'undefined' && CONFIG) || {}, NEW_DAYS = C.NEW_DAYS || 7, SITE = C.SITE_URL || location.href.split('#')[0];
-const $ = s => document.querySelector(s);
+  const $ = s => document.querySelector(s);
   const h = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const escRe = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   // Security: card links must be http(s); anything else (e.g. javascript:) becomes '#'.
@@ -34,19 +32,15 @@ const $ = s => document.querySelector(s);
     const e = `${y}-${String(em).padStart(2, '0')}-${String(m[4]).padStart(2, '0')}`; return e > c.date ? e : c.date; };
   const shows = CONCERTS.slice().sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
 
-
   // ---- favorites ("I'm going" / "I'm interested"): shared code in marks.js, stored only in this browser ----
   Marks.seedDemo(shows.filter(c => c.week === 'this' && endOf(c) >= today).map(cid));
 
-
   $('#updated').textContent = 'Last updated ' + LAST_UPDATED;
-
 
   const BIO = (typeof BIOS !== 'undefined' && BIOS) || {};
   const VMAP = (typeof VENUES !== 'undefined' && VENUES) || {};
   const WEEKS = GRPane.weeks(today);
   const WEEK_NAME = { this: 'This Week', next: 'Next Week', later: 'Later' };
-
 
   // ---- date helpers (UTC noon math avoids DST shifts) ----
   function addDays(iso, n) {
@@ -72,7 +66,6 @@ const $ = s => document.querySelector(s);
   const MONTHS = { jan: 1, january: 1, feb: 2, february: 2, mar: 3, march: 3, apr: 4, april: 4, may: 5, jun: 6, june: 6, jul: 7, july: 7, aug: 8, august: 8, sep: 9, sept: 9, september: 9, oct: 10, october: 10, nov: 11, november: 11, dec: 12, december: 12 };
   const DAYS = { sun: 0, sunday: 0, mon: 1, monday: 1, tue: 2, tues: 2, tuesday: 2, wed: 3, wednesday: 3, thu: 4, thur: 4, thurs: 4, thursday: 4, fri: 5, friday: 5, sat: 6, saturday: 6 };
 
-
   // ---- derived facts strictly from existing data (never guessed) ----
   const TOWN_UNKNOWN = 'Town not listed';
   function townOf(venue) {
@@ -87,7 +80,6 @@ const $ = s => document.querySelector(s);
   const hasAnyCoords = Object.values(VMAP).some(v => v && typeof v === 'object' && Number.isFinite(v.lat) && Number.isFinite(v.lng));
   const distNoteEl = $('#f-dist-note');
   if (distNoteEl && hasAnyCoords) distNoteEl.hidden = true;
-
 
   // Price: ONLY where data explicitly states Free or a dollar price; never guessed.
   const FREE_RE = /\((?:[^)]*\b(?:free|no\s+cover)\b[^)]*)\)|^\s*free\b(?:\s*[-–:]|\s+(?:community|concert|show|event|admission|entry|music)\b)|\bno\s+cover\b/i;
@@ -106,7 +98,6 @@ const $ = s => document.querySelector(s);
     return { kind: 'unknown', amount: null, label: 'Price unknown' };
   }
 
-
   // Age: ONLY where data explicitly states All ages, 21+, or 18+; otherwise not stated.
   function ageInfo(c) {
     const src = [c.age, c.artist].filter(Boolean).join(' ');
@@ -115,7 +106,6 @@ const $ = s => document.querySelector(s);
     if (/\b18\s*\+/i.test(src)) return { code: '18+', label: '18+ (stated)' };
     return { code: 'not-stated', label: 'Age not stated' };
   }
-
 
   // Categories with emoji icons (Community excludes "Talk" so Film & Talk keeps its current category).
   const CAT_ORDER = ['Music', 'Comedy', 'Classical & Choral', 'Theater & Arts', 'Family', 'Arena & Sports', 'Food & Drink', 'Outdoors', 'Community'];
@@ -144,7 +134,6 @@ const $ = s => document.querySelector(s);
     return 'Music';
   }
 
-
   // ---- populate town buttons, drawer dropdowns & autocomplete datalist ----
   const uniq = vals => [...new Set(vals)].sort();
   const fill = (sel, vals) => sel.insertAdjacentHTML('beforeend', vals.map(v => `<option value="${h(v)}">${h(v)}</option>`).join(''));
@@ -152,7 +141,6 @@ const $ = s => document.querySelector(s);
   const knownTowns = towns.filter(t => t !== TOWN_UNKNOWN).sort((a, b) => b.length - a.length);
   fill($('#f-venue'), uniq(shows.map(c => c.venue)));
   fill($('#f-genre'), uniq(shows.map(c => c.genre)));
-
 
   const townListEl = $('#f-town-list');
   if (townListEl) {
@@ -167,18 +155,15 @@ const $ = s => document.querySelector(s);
     suggestEl.innerHTML = sugItems.map(v => `<option value="${h(v)}"></option>`).join('');
   }
 
-
   // ---- normalization, stopwords, genre-only synonyms, Damerau-Levenshtein & mixed-query parser ----
   const norm = s => String(s || '').toLowerCase()
-    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .replace(/['’`´]s\b/g, '')
     .replace(/['’`´.]/g, '')
     .replace(/\bsaint\b/g, 'st')
     .replace(/[^a-z0-9]+/g, ' ').trim();
 
-
   const STOPWORDS = /^(?:and|the|a|an|of|at|in|on|with|for)$/;
-
 
   // Synonyms match ONLY against genre/category text (never artist names or bios).
   const SYNONYMS = {
@@ -226,7 +211,6 @@ const $ = s => document.querySelector(s);
     books: ['library', 'storytime', 'community']
   };
 
-
   function editDist(a, b, maxD) {
     const la = a.length, lb = b.length;
     if (Math.abs(la - lb) > maxD) return maxD + 1;
@@ -256,7 +240,6 @@ const $ = s => document.querySelector(s);
     return words.some(w => w.includes(tok) || editDist(tok, w, lim) <= lim);
   }
 
-
   function idx(c) {
     if (c._idx) return c._idx;
     const t = townOf(c.venue);
@@ -271,7 +254,6 @@ const $ = s => document.querySelector(s);
     return (c._idx = { title, venueTown, genreCat, bio, fuzzyWords });
   }
 
-
   const CAT_QUERY_PATTERNS = [
     { re: /\b(?:classical|choral)\b/i, cat: 'Classical & Choral' },
     { re: /\b(?:theater|theatre)\b/i, cat: 'Theater & Arts' },
@@ -283,7 +265,6 @@ const $ = s => document.querySelector(s);
     { re: /\bcomedy\b/i, cat: 'Comedy' },
     { re: /\bmusic\b/i, cat: 'Music' }
   ];
-
 
   function parseQuery(raw) {
     let text = String(raw || '').trim();
@@ -298,7 +279,6 @@ const $ = s => document.querySelector(s);
       text = (text.slice(0, m.index) + ' ' + text.slice(m.index + m[0].length)).replace(/\s+/g, ' ').trim();
       return true;
     };
-
 
     strip(/\b(on|this|next)\s+weekend\b/i, 'date', m => {
       const base = shortcutRange('weekend');
@@ -326,7 +306,6 @@ const $ = s => document.querySelector(s);
       const iso = addDays(today, diff);
       range = [iso, iso]; dateLabel = fmt(iso); return true;
     });
-
 
     if (!strip(/\b(?:free|no\s+cover)\b/i, 'price', () => { price = 'free'; return true; })) {
       strip(/\b(?:under\s*\$?\s*20|cheap)\b/i, 'price', () => { price = 'under20'; return true; });
@@ -356,13 +335,11 @@ const $ = s => document.querySelector(s);
     return { range, dateLabel, whenKey, town, price, age, cat, remainder: text, matched };
   }
 
-
   function removePhrase(raw, phrase) {
     if (!phrase) return raw;
     return String(raw || '').replace(new RegExp('\\b' + escRe(phrase).replace(/\s+/g, '\\s+') + '\\b', 'i'), ' ')
       .replace(/\s+/g, ' ').trim();
   }
-
 
   // Tiered ranking: 1=exact title, 2=venue/town, 3=genre/category or synonym (genre/category ONLY), 4=bio (literal tokens), 5=fuzzy
   function scoreShow(c, qToks, rawPhrase, allowFuzzy) {
@@ -380,7 +357,6 @@ const $ = s => document.querySelector(s);
     if (allowFuzzy && qToks.every(tok => fuzzyWordIn(tok, ix.fuzzyWords))) return 5;
     return 0;
   }
-
 
   function bestDidYouMean(remRaw, pool) {
     const qn = norm(remRaw);
@@ -411,7 +387,6 @@ const $ = s => document.querySelector(s);
     return scored.slice(0, 3).map(x => x.label);
   }
 
-
   function nearestDates(targetIso, pool) {
     const byDate = new Map();
     pool.forEach(c => {
@@ -424,7 +399,6 @@ const $ = s => document.querySelector(s);
       .sort((a, b) => a.dist - b.dist || a.date.localeCompare(b.date))
       .slice(0, 3);
   }
-
 
   function concertRow(c) {
     const end = endOf(c);
@@ -454,7 +428,6 @@ const $ = s => document.querySelector(s);
     `<li><a href="#${x.id}">${h(x.t)}</a> <span class="muted">${h(x.s)} · added ${fmt(x.k)}</span>${x.n ? ' <span class="new">NEW</span>' : ''}</li>`).join('')
     : '<li>Nothing new yet.</li>';
 
-
   const qEl = $('#f-q'), venueEl = $('#f-venue'), genreEl = $('#f-genre');
   const ageEl = $('#f-age'), mineEl = $('#f-mine'), newEl = $('#f-new');
   const whenWrap = $('#f-when'), catWrap = $('#f-cat'), activeWrap = $('#f-active'), priceListEl = $('#f-price-list');
@@ -465,36 +438,38 @@ const $ = s => document.querySelector(s);
   ];
   const moreBtn = $('#f-more-btn'), drawerEl = $('#f-drawer'), backdropEl = $('#f-backdrop'), drawerCloseBtn = $('#f-drawer-close');
 
-
   let whenState = '', townState = '', priceState = '', catState = '';
+  let activePopBtn = null;
   const qDriven = { town: false, price: false, age: false, cat: false, when: false };
   let lastParsed = parseQuery('');
 
-
-  function closePopovers() {
+  function closePopovers(restoreFocus) {
+    const prev = activePopBtn;
+    activePopBtn = null;
     popPairs.forEach(({ btn, pop }) => {
       if (pop) pop.hidden = true;
       if (btn) btn.setAttribute('aria-expanded', 'false');
     });
+    if (restoreFocus && prev) prev.focus();
   }
   function openPopover(targetBtn, targetPop) {
     const wasOpen = !targetPop.hidden;
-    closePopovers();
+    closePopovers(false);
     if (!wasOpen) {
       targetPop.hidden = false;
       targetBtn.setAttribute('aria-expanded', 'true');
+      activePopBtn = targetBtn;
     }
   }
   function setDrawer(open) {
     if (!drawerEl || !backdropEl) return;
-    if (open) closePopovers();
+    if (open) closePopovers(false);
     drawerEl.hidden = !open;
     backdropEl.hidden = !open;
     if (moreBtn) moreBtn.setAttribute('aria-expanded', String(open));
     if (open && drawerCloseBtn) drawerCloseBtn.focus();
     else if (!open && moreBtn) moreBtn.focus();
   }
-
 
   function setWhenUI(val) {
     whenState = val || '';
@@ -530,7 +505,6 @@ const $ = s => document.querySelector(s);
     const match = [...el.options].find(o => ci ? o.value.toLowerCase() === low : o.value === val);
     el.value = match ? match.value : '';
   }
-
 
   let pane, booted = false, lockWeek = false, syncingUrl = false;
   function applyFromUrl() {
@@ -578,7 +552,6 @@ const $ = s => document.querySelector(s);
     try { history[push ? 'pushState' : 'replaceState'](null, '', nextUrl); } finally { syncingUrl = false; }
   }
 
-
   function syncQueryToControls(parsed) {
     if (parsed.town && (!townState || qDriven.town)) { setTownUI(parsed.town); qDriven.town = true; }
     else if (!parsed.town && qDriven.town) { setTownUI(''); qDriven.town = false; }
@@ -593,7 +566,6 @@ const $ = s => document.querySelector(s);
     if (parsed.whenKey && (!whenState || qDriven.when)) { setWhenUI(parsed.whenKey); qDriven.when = true; }
     else if (!parsed.whenKey && qDriven.when) { setWhenUI(''); qDriven.when = false; }
   }
-
 
   function updateToolbarLabels(activeDateLabel, moreCount) {
     const wb = $('#p-when-btn'), wh = $('#p-where-btn'), pb = $('#p-price-btn');
@@ -616,7 +588,6 @@ const $ = s => document.querySelector(s);
     }
   }
 
-
   function renderCategoryBar(catBaseList, activeCat) {
     if (!catWrap) return;
     const tally = new Map();
@@ -624,7 +595,10 @@ const $ = s => document.querySelector(s);
       const k = categoryOf(c.genre);
       tally.set(k, (tally.get(k) || 0) + 1);
     });
-    const sorted = [...tally.entries()].filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    if (activeCat && !tally.has(activeCat)) tally.set(activeCat, 0);
+    const sorted = [...tally.entries()]
+      .filter(([cat, n]) => n > 0 || cat === activeCat)
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
     catWrap.innerHTML =
       `<button type="button" class="chip${!activeCat ? ' on' : ''}" data-cat="" aria-pressed="${!activeCat}">All ${catBaseList.length}</button>` +
       sorted.map(([cat, n]) => {
@@ -633,7 +607,6 @@ const $ = s => document.querySelector(s);
         return `<button type="button" class="chip${on ? ' on' : ''}" data-cat="${h(cat)}" aria-pressed="${on}">${icon} ${h(cat)} ${n}</button>`;
       }).join('');
   }
-
 
   function renderActivePills(state) {
     if (!activeWrap) return;
@@ -648,20 +621,18 @@ const $ = s => document.querySelector(s);
     if (state.age) pills.push({ key: 'age', label: state.age === 'all-ages' ? 'All ages' : (state.age === 'not-stated' ? 'Age not stated' : state.age) });
     if (state.nw) pills.push({ key: 'new', label: 'New only' });
     if (state.mine) pills.push({ key: 'mine', label: state.mine === 'going' ? 'Going' : (state.mine === 'interested' ? 'Interested' : 'My shows') });
-    if (state.remText) pills.push({ key: 'q', label: `"${state.remText}"` });
+    if (state.remText) pills.push({ key: 'q', label: `“${state.remText}”` });
     activeWrap.hidden = !pills.length;
     if (!pills.length) { activeWrap.innerHTML = ''; return; }
     activeWrap.innerHTML = pills.map(p => `<button type="button" class="chip on" data-drop="${h(p.key)}" aria-label="Remove ${h(p.label)} filter">${h(p.label)} ×</button>`).join('') +
       `<button type="button" class="chip" data-reset="1">Clear all</button>`;
   }
 
-
   function render(urlMode) {
     const rawQ = qEl ? qEl.value.trim() : '';
     const parsed = parseQuery(rawQ);
     lastParsed = parsed;
     syncQueryToControls(parsed);
-
 
     const t = townState || parsed.town;
     const v = venueEl.value, g = genreEl.value;
@@ -671,7 +642,6 @@ const $ = s => document.querySelector(s);
     const mine = mineEl.value, nw = newEl.checked;
     const qNorm = norm(parsed.remainder);
     const qToks = qNorm ? qNorm.split(' ').filter(w => w && !STOPWORDS.test(w)) : [];
-
 
     const genreOk = c => !g || c.genre === g || ((g === 'Classical' || g === 'Orchestral') && (c.genre === 'Classical' || c.genre === 'Orchestral'));
     const catOk = c => !cat || categoryOf(c.genre) === cat;
@@ -688,7 +658,6 @@ const $ = s => document.querySelector(s);
     const nonCatOk = c => townOk(c) && (!v || c.venue === v) && genreOk(c) && priceOk(c) && ageOk(c) && Marks.match(cid(c), mine) && (!nw || isNew(c));
     const structOk = c => nonCatOk(c) && catOk(c);
 
-
     const customRg = range();
     const shortRg = !customRg && whenState ? shortcutRange(whenState) : null;
     const typedRg = !customRg && !shortRg && parsed.range ? { range: parsed.range, label: parsed.dateLabel } : null;
@@ -696,7 +665,6 @@ const $ = s => document.querySelector(s);
     const activeLabel = customRg ? `${md(customRg[0])} to ${md(customRg[1])}` : (shortRg ? shortRg.label : (typedRg ? typedRg.label : ''));
     const inR = !!activeRg, wk = pane.week();
     const hasFilter = !!(t || v || cat || g || pr || ag || mine || nw || qToks.length || whenState || typedRg || customRg);
-
 
     const matchWith = (pool, pred, allowFuzzy) => {
       const out = [];
@@ -708,7 +676,6 @@ const $ = s => document.querySelector(s);
       out.sort((a, b) => a.sc - b.sc || sortKey(a.c).localeCompare(sortKey(b.c)));
       return out;
     };
-
 
     const upcoming = w => shows.filter(c => c.week === w && endOf(c) >= today);
     const all = inR ? shows.filter(c => c.date <= activeRg[1] && endOf(c) >= activeRg[0]) : upcoming(wk);
@@ -726,7 +693,6 @@ const $ = s => document.querySelector(s);
       later: matchWith(upcoming('later'), structOk, usedFuzzy).length
     };
 
-
     if (!booted) {
       booted = true;
       if (!inR && !location.hash && !list.length && !initQs.get('week')) {
@@ -734,7 +700,6 @@ const $ = s => document.querySelector(s);
         if (jump && jump !== wk) { pane.setWeek(jump); render(false); return; }
       }
     }
-
 
     const moreCount = [v, g, ag, mine, nw ? '1' : ''].filter(Boolean).length;
     updateToolbarLabels(activeLabel, moreCount);
@@ -753,9 +718,7 @@ const $ = s => document.querySelector(s);
       remText: qToks.length ? parsed.remainder : ''
     });
 
-
     $('.subtitle').textContent = inR ? (customRg ? `Shows from ${activeLabel}` : `Concerts, ${activeLabel}`) : `Concerts, ${WEEK_NAME[wk]}`;
-
 
     const note = $('#list-note');
     const fuzzyTag = usedFuzzy ? ' (close spelling matches)' : '';
@@ -770,7 +733,6 @@ const $ = s => document.querySelector(s);
       note.hidden = true;
       note.textContent = '';
     }
-
 
     const windowStart = inR ? activeRg[0] : WEEKS.ranges[wk][0];
     const agenda = $('#agenda');
@@ -815,14 +777,12 @@ const $ = s => document.querySelector(s);
       agenda.innerHTML = html;
     }
 
-
     pane.setCounts(counts);
     pane.afterRender(list.map(cid));
     newCount(shows.filter(c => ago(c.date) <= 0 && isNew(c)).length, newEl);
     if (urlMode === 'push') syncUrl(true);
     else if (urlMode === 'replace') syncUrl(false);
   }
-
 
   function clearAll() {
     Object.keys(qDriven).forEach(k => { qDriven[k] = false; });
@@ -836,13 +796,12 @@ const $ = s => document.querySelector(s);
     newEl.checked = false;
     if (qEl) qEl.value = '';
     if (range()) { lockWeek = true; $('#r-back').click(); lockWeek = false; }
-    closePopovers();
+    closePopovers(false);
     render('push');
   }
 
-
   // ---- date range picker inside When popover: shared code in date-range.js ----
-  const DR = DateRange.init({ today, lastDate: shows.map(endOf).sort().pop(), onChange: () => { if (range() && whenState) { setWhenUI(''); qDriven.when = false; } closePopovers(); render('replace'); }, toast: m => toast(m) }), range = DR.range, md = DR.md;
+  const DR = DateRange.init({ today, lastDate: shows.map(endOf).sort().pop(), onChange: () => { if (range() && whenState) { setWhenUI(''); qDriven.when = false; } closePopovers(true); render('replace'); }, toast: m => toast(m) }), range = DR.range, md = DR.md;
   pane = GRPane.attach({
     weekOf: id => { const c = shows.find(c => cid(c) === id); return c ? c.week : null; },
     inRange: () => !!(range() || whenState),
@@ -853,13 +812,12 @@ const $ = s => document.querySelector(s);
     listLabel: () => (range() || whenState) ? 'Shows in the selected dates' : WEEK_NAME[pane.week()] + ' shows'
   });
 
-
   // ---- popover & drawer interactions ----
   popPairs.forEach(({ btn, pop }) => {
     if (btn && pop) btn.addEventListener('click', ev => { ev.stopPropagation(); openPopover(btn, pop); });
   });
   document.addEventListener('click', ev => {
-    if (!ev.target.closest('.fbar-item')) closePopovers();
+    if (activePopBtn && !ev.target.closest('.fbar-item')) closePopovers(true);
   });
   if (moreBtn) moreBtn.addEventListener('click', () => setDrawer(drawerEl.hidden));
   if (drawerCloseBtn) drawerCloseBtn.addEventListener('click', () => setDrawer(false));
@@ -867,13 +825,12 @@ const $ = s => document.querySelector(s);
   document.addEventListener('keydown', ev => {
     if (ev.key === 'Escape') {
       if (drawerEl && !drawerEl.hidden) { setDrawer(false); return; }
-      if (popPairs.some(x => x.pop && !x.pop.hidden)) { closePopovers(); return; }
+      if (activePopBtn) { closePopovers(true); return; }
     }
     if (ev.key === '/' && !ev.metaKey && !ev.ctrlKey && !ev.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement && document.activeElement.tagName) || '')) {
       if (qEl) { ev.preventDefault(); qEl.focus(); qEl.select(); }
     }
   });
-
 
   $('#r-back').addEventListener('click', () => { if (!lockWeek) pane.setWeek('this'); }, true);
   if (ageEl) ageEl.addEventListener('change', () => { qDriven.age = false; if (qEl && lastParsed.matched.age && !ageEl.value) qEl.value = removePhrase(qEl.value, lastParsed.matched.age); render('push'); });
@@ -893,7 +850,7 @@ const $ = s => document.querySelector(s);
       if (!next && qEl && lastParsed.matched.date) qEl.value = removePhrase(qEl.value, lastParsed.matched.date);
       if (next && range()) { lockWeek = true; $('#r-back').click(); lockWeek = false; }
       setWhenUI(next);
-      closePopovers();
+      closePopovers(true);
       render('push');
     });
   }
@@ -904,7 +861,7 @@ const $ = s => document.querySelector(s);
       qDriven.town = false;
       if (!next && qEl && lastParsed.matched.town) qEl.value = removePhrase(qEl.value, lastParsed.matched.town);
       setTownUI(next);
-      closePopovers();
+      closePopovers(true);
       render('push');
     });
   }
@@ -915,7 +872,7 @@ const $ = s => document.querySelector(s);
       qDriven.price = false;
       if (!next && qEl && lastParsed.matched.price) qEl.value = removePhrase(qEl.value, lastParsed.matched.price);
       setPriceUI(next);
-      closePopovers();
+      closePopovers(true);
       render('push');
     });
   }
@@ -979,11 +936,9 @@ const $ = s => document.querySelector(s);
   });
   window.addEventListener('popstate', () => { applyFromUrl(); render(false); });
 
-
   applyFromUrl();
   render(false);
   syncUrl(false);
-
 
   // ---- buttons (event delegation) ----
   const byId = id => shows.find(c => cid(c) === id);
@@ -1008,16 +963,13 @@ const $ = s => document.querySelector(s);
     }
   });
 
-
   // Bios render in the reading pane (bios.js). bio-modal.js stays available if a page still opens it.
-
 
   // ---- calendar subscribe links ----
   const feed = SITE.replace(/\/?$/, '/') + 'concerts.ics';
   $('#sub-webcal').href = feed.replace(/^https?:/, 'webcal:');
   $('#sub-google').href = 'https://calendar.google.com/calendar/render?cid=' + encodeURIComponent(feed.replace(/^https?:/, 'webcal:'));
   $('#sub-url').textContent = feed;
-
 
   // ---- schema.org Event JSON-LD (helps Google show these as events) ----
   const ld = shows.filter(c => ago(c.date) <= 0).map(c => ({
@@ -1028,7 +980,6 @@ const $ = s => document.querySelector(s);
     ...GRICS.eventLd(c, BIO[c.artist] && BIO[c.artist].text)
   }));
   const s = document.createElement('script'); s.type = 'application/ld+json'; s.textContent = JSON.stringify(ld); document.head.appendChild(s);
-
 
   // ---- optional: Submit-an-event form + giscus comments (hidden until set in config.js) ----
   if (C.SUBMIT_FORM_URL) { $('#submit').hidden = false; $('#submit-link').href = C.SUBMIT_FORM_URL; }

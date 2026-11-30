@@ -2,7 +2,8 @@
 <title>Grand Rapids Happenings</title><meta property="og:site_name" content="Grand Rapids Happenings"><meta name="description" content="Live music in Grand Rapids, MI this week and next, plus shows months ahead. New shows marked NEW.">
 <link rel="stylesheet" href="style.css?v=202611300552"><link rel="alternate" type="text/calendar" title="All shows (iCal)" href="concerts.ics"><link rel="manifest" href="manifest.webmanifest?v=202611300552"><link rel="icon" href="https://grhappenings.com/icons/favicon.ico?v=202611300552" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="https://grhappenings.com/icons/favicon-32.png?v=202611300552"><link rel="apple-touch-icon" href="https://grhappenings.com/icons/apple-touch-icon.png?v=202611300552"><meta name="application-name" content="Grand Rapids Happenings"><meta name="apple-mobile-web-app-title" content="GR Happenings"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#14142a">
 <style>
-.fbar-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:relative}
+.filters{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+.fbar-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:relative;width:100%}
 .fbar-item{position:relative}
 .fbar-btn{min-height:44px;padding:8px 14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .fpop{position:absolute;top:calc(100% + 6px);left:0;z-index:40;min-width:240px;max-width:min(340px,92vw);padding:12px;border-radius:12px;background:#fff;color:#14142a;border:1px solid rgba(20,20,42,.18);box-shadow:0 10px 28px rgba(0,0,0,.18)}
@@ -11,13 +12,14 @@
 .fpop .r-dates{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .fpop .r-dates label{display:flex;flex-direction:column;gap:4px;font-size:.9rem}
 .fpop .r-dates input{min-height:44px}
-.cat-scroll{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;padding:4px 0;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.cat-scroll{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;padding:4px 0;width:100%;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
 .cat-scroll .chip{flex:0 0 auto;white-space:nowrap;min-height:44px}
-.fbackdrop{position:fixed;inset:0;background:rgba(10,10,24,.48);z-index:50}
+#f-active{width:100%}
+.fbackdrop{position:fixed;inset:0;background:rgba(10,10,24,.48);z-index:1000}
 .fbackdrop[hidden]{display:none}
-.fdrawer{position:fixed;z-index:60;background:#fff;color:#14142a;padding:16px;box-shadow:0 -8px 32px rgba(0,0,0,.24);overflow-y:auto;left:0;right:0;bottom:0;max-height:85vh;border-radius:16px 16px 0 0}
+.fdrawer{position:fixed;z-index:1001;background:#fff;color:#14142a;padding:16px;box-shadow:0 -8px 32px rgba(0,0,0,.24);overflow-y:auto;left:0;right:0;bottom:0;max-height:85vh;border-radius:16px 16px 0 0}
 .fdrawer[hidden]{display:none}
-@media (min-width:720px){.fdrawer{top:0;left:auto;right:0;bottom:0;width:360px;max-width:92vw;max-height:none;border-radius:0;box-shadow:-8px 0 32px rgba(0,0,0,.22)}}
+@media (min-width:720px){.fdrawer{top:44px;left:auto;right:0;bottom:0;width:360px;max-width:92vw;max-height:none;border-radius:0;box-shadow:-8px 0 32px rgba(0,0,0,.22)}}
 .fdrawer-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
 .fdrawer-head h2{margin:0;font-size:1.1rem}
 .fdrawer-fields{display:flex;flex-direction:column;gap:12px}
