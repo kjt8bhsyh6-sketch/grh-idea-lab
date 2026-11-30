@@ -537,9 +537,10 @@
             dym.map(s => `<button type="button" class="popbtn" data-suggest="${h(s)}">${h(s)}</button>`).join('') + `</div>`;
         }
       }
-      if (hasFilter) {
-        html += `<div class="empty-actions"><button type="button" class="popbtn" data-reset="1">Clear filters</button></div>`;
-      }
+      html += `<div class="empty-actions" role="group" aria-label="Recovery actions">` +
+        (hasFilter ? `<button type="button" class="popbtn" data-reset="1">Clear filters</button>` : '') +
+        `<button type="button" class="popbtn" data-try="This weekend">Try: This weekend</button>` +
+        `<button type="button" class="popbtn" data-try="Free">Try: Free</button></div>`;
       agenda.innerHTML = html;
     }
 
@@ -658,6 +659,17 @@
     catch (e) { window.prompt('Copy this search link:', url); }
   });
   $('#agenda').addEventListener('click', ev => {
+    const tryBtn = ev.target.closest('button[data-try]');
+    if (tryBtn) {
+      Object.keys(qDriven).forEach(k => { qDriven[k] = false; });
+      setTownUI(''); setPriceUI(''); setWhenUI(''); catState = '';
+      venueEl.value = genreEl.value = '';
+      if (ageEl) ageEl.value = '';
+      mineEl.value = ''; newEl.checked = false;
+      if (range()) { lockWeek = true; $('#r-back').click(); lockWeek = false; }
+      if (qEl) qEl.value = tryBtn.dataset.try;
+      render('push'); return;
+    }
     const sug = ev.target.closest('button[data-suggest]');
     if (sug && qEl) { qEl.value = sug.dataset.suggest; render('push'); return; }
     const near = ev.target.closest('button[data-near-date]');

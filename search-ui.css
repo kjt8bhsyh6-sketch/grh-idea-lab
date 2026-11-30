@@ -11,11 +11,13 @@
 .fbar-item:nth-child(2)>.fbar-btn{border-top-right-radius:6px;box-shadow:inset 0 -1.5px 0 #14142a}
 .fbar-item:nth-child(3)>.fbar-btn{border-bottom-left-radius:6px;box-shadow:inset -1.5px 0 0 #14142a}
 .fbar-item:nth-child(4)>.fbar-btn{border-bottom-right-radius:6px;box-shadow:none}
-/* 5-item toolbar (Sports / Seasonal: When, Where, Team/Type, Price, More) wraps 2+2+1 on mobile */
-.fbar-seg.fbar-5 .fbar-item:nth-child(3)>.fbar-btn{border-bottom-left-radius:0;box-shadow:inset -1.5px 0 0 #14142a,inset 0 -1.5px 0 #14142a}
-.fbar-seg.fbar-5 .fbar-item:nth-child(4)>.fbar-btn{border-bottom-right-radius:0;box-shadow:inset 0 -1.5px 0 #14142a}
-.fbar-seg.fbar-5 .fbar-item:nth-child(5){flex:1 1 100%}
-.fbar-seg.fbar-5 .fbar-item:nth-child(5)>.fbar-btn{border-radius:0 0 6px 6px;box-shadow:none}
+/* 5-item toolbar (Sports / Seasonal: When, Where, Team/Type, Price, More) wraps 2+2+1 on mobile only */
+@media (max-width:639px){
+  .fbar-seg.fbar-5 .fbar-item:nth-child(3)>.fbar-btn{border-bottom-left-radius:0;box-shadow:inset -1.5px 0 0 #14142a,inset 0 -1.5px 0 #14142a}
+  .fbar-seg.fbar-5 .fbar-item:nth-child(4)>.fbar-btn{border-bottom-right-radius:0;box-shadow:inset 0 -1.5px 0 #14142a}
+  .fbar-seg.fbar-5 .fbar-item:nth-child(5){flex:1 1 100%}
+  .fbar-seg.fbar-5 .fbar-item:nth-child(5)>.fbar-btn{border-radius:0 0 6px 6px;box-shadow:none}
+}
 @media (min-width:560px){
   .fbar-seg:not(.fbar-5){flex-wrap:nowrap}
   .fbar-seg:not(.fbar-5) .fbar-item{flex:1 1 0}
