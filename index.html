@@ -1,63 +1,7 @@
 <!doctype html><html lang="en"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Grand Rapids Happenings</title><meta property="og:site_name" content="Grand Rapids Happenings"><meta name="description" content="Live music in Grand Rapids, MI this week and next, plus shows months ahead. New shows marked NEW.">
 <link rel="stylesheet" href="style.css?v=202611300552"><link rel="alternate" type="text/calendar" title="All shows (iCal)" href="concerts.ics"><link rel="manifest" href="manifest.webmanifest?v=202611300552"><link rel="icon" href="https://grhappenings.com/icons/favicon.ico?v=202611300552" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="https://grhappenings.com/icons/favicon-32.png?v=202611300552"><link rel="apple-touch-icon" href="https://grhappenings.com/icons/apple-touch-icon.png?v=202611300552"><meta name="application-name" content="Grand Rapids Happenings"><meta name="apple-mobile-web-app-title" content="GR Happenings"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#14142a">
-<style>
-.filters{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px;width:100%!important;max-width:100%;box-sizing:border-box}
-.fbar-seg{display:flex;flex-wrap:wrap;width:100%;border:1.5px solid #14142a;border-radius:4px;background:#fff;position:relative;box-sizing:border-box}
-.fbar-item{position:relative;flex:1 1 50%;display:flex;min-width:0;box-sizing:border-box}
-.fbar-btn{width:100%;min-height:44px;padding:8px 10px;border:0;border-radius:0;background:transparent;color:#14142a;font:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:inset -1.5px 0 0 #14142a,inset 0 -1.5px 0 #14142a}
-.fbar-btn.on,.fbar-btn[aria-expanded="true"]{background:#14142a;color:#fff}
-.fbar-item:nth-child(1)>.fbar-btn{border-top-left-radius:2px}
-.fbar-item:nth-child(2)>.fbar-btn{border-top-right-radius:2px;box-shadow:inset 0 -1.5px 0 #14142a}
-.fbar-item:nth-child(3)>.fbar-btn{border-bottom-left-radius:2px;box-shadow:inset -1.5px 0 0 #14142a}
-.fbar-item:nth-child(4)>.fbar-btn{border-bottom-right-radius:2px;box-shadow:none}
-@media (min-width:560px){
-  .fbar-seg{flex-wrap:nowrap}
-  .fbar-item{flex:1 1 0}
-  .fbar-btn{box-shadow:inset -1.5px 0 0 #14142a!important;border-radius:0!important}
-  .fbar-item:first-child>.fbar-btn{border-radius:2px 0 0 2px!important}
-  .fbar-item:last-child>.fbar-btn{border-radius:0 2px 2px 0!important;box-shadow:none!important}
-}
-.fpop{position:absolute;top:calc(100% + 6px);left:0;z-index:40;min-width:230px;max-width:min(340px,92vw);padding:12px;border-radius:4px;background:#fff;color:#14142a;border:1.5px solid #14142a;box-shadow:0 10px 28px rgba(0,0,0,.18)}
-.fbar-item:nth-child(2) .fpop,.fbar-item:nth-child(4) .fpop{left:auto;right:0}
-@media (min-width:560px){.fbar-item:nth-child(2) .fpop{left:0;right:auto}}
-.fpop[hidden]{display:none}
-.popgrid{display:flex;flex-wrap:wrap;gap:6px}
-.popbtn{min-height:44px;padding:8px 12px;border:1.5px solid #14142a;border-radius:4px;background:#fff;color:#14142a;font:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
-.popbtn.on,.popbtn[aria-pressed="true"]{background:#14142a;color:#fff;border-color:#14142a}
-.fpop .r-dates{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.fpop .r-dates label{display:flex;flex-direction:column;gap:4px;font-size:.9rem}
-.fpop .r-dates input,.fpop .row button{min-height:44px;border-radius:4px}
-#r-chips{display:inline-flex;flex-wrap:wrap;gap:0!important;border:1.5px solid #14142a;border-radius:4px;overflow:hidden;background:#fff;margin-top:8px}
-#r-chips button,#r-chips .chip{min-height:44px;padding:8px 12px;border:0!important;border-right:1.5px solid #14142a!important;border-radius:0!important;background:transparent;color:#14142a;font:inherit;cursor:pointer;margin:0!important}
-#r-chips button:last-child,#r-chips .chip:last-child{border-right:0!important}
-#r-chips button.on,#r-chips .chip.on,#r-chips button[aria-pressed="true"]{background:#14142a!important;color:#fff!important}
-#newcount .newtoggle{min-height:44px;padding:8px 12px;border:1.5px solid #14142a!important;border-radius:4px!important;background:#fff;color:#14142a;font:inherit;cursor:pointer;display:inline-flex;align-items:center}
-#newcount .newtoggle[aria-pressed="true"]{background:#14142a!important;color:#fff!important}
-.seg-cat-wrap{width:100%;max-width:100%;overflow-x:auto;padding:2px 0;scrollbar-width:thin;-webkit-overflow-scrolling:touch;box-sizing:border-box}
-.seg-cat{display:inline-flex;flex-wrap:nowrap;border:1.5px solid #14142a;border-radius:4px;overflow:hidden;background:#fff;vertical-align:top}
-.seg-cat button{min-height:44px;padding:8px 12px;border:0;border-right:1.5px solid #14142a;border-radius:0;background:transparent;color:#14142a;font:inherit;cursor:pointer;white-space:nowrap;flex:0 0 auto;display:inline-flex;align-items:center;gap:5px}
-.seg-cat button:last-child{border-right:0}
-.seg-cat button.on,.seg-cat button[aria-pressed="true"]{background:#14142a;color:#fff}
-.ftag-bar{display:flex;flex-wrap:wrap;gap:6px;width:100%}
-.ftag-bar[hidden]{display:none}
-.ftag{min-height:44px;padding:6px 10px;border:1.5px solid #14142a;border-radius:4px;background:#14142a;color:#fff;font:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
-.ftag-clear{min-height:44px;padding:6px 10px;border:1.5px solid #14142a;border-radius:4px;background:#fff;color:#14142a;font:inherit;cursor:pointer}
-.fbackdrop{position:fixed;inset:0;background:rgba(10,10,24,.48);z-index:1000}
-.fbackdrop[hidden]{display:none}
-.fdrawer{position:fixed;z-index:1001;background:#fff;color:#14142a;padding:16px;box-shadow:0 -8px 32px rgba(0,0,0,.24);overflow-y:auto;left:0;right:0;bottom:0;max-height:85vh;border-radius:4px 4px 0 0}
-.fdrawer[hidden]{display:none}
-@media (min-width:720px){.fdrawer{top:44px;left:auto;right:0;bottom:0;width:360px;max-width:92vw;max-height:none;border-radius:0;box-shadow:-8px 0 32px rgba(0,0,0,.22)}}
-.fdrawer-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
-.fdrawer-head h2{margin:0;font-size:1.1rem}
-.fdrawer-fields{display:flex;flex-direction:column;gap:12px}
-.fdrawer-fields label{display:flex;flex-direction:column;gap:4px;font-size:.95rem}
-.fdrawer-fields select,.fdrawer-fields button{min-height:44px;border-radius:4px}
-.fdrawer-check{flex-direction:row!important;align-items:center;gap:8px;min-height:44px}
-.fdrawer-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.fdrawer-actions button{min-height:44px;border-radius:4px}
-.fbar-btn:focus-visible,.popbtn:focus-visible,.seg-cat button:focus-visible,#r-chips button:focus-visible,#newcount .newtoggle:focus-visible,.ftag:focus-visible,.ftag-clear:focus-visible,.fpop button:focus-visible,.fdrawer button:focus-visible,.fdrawer select:focus-visible,.fdrawer input:focus-visible{outline:3px solid #2563eb;outline-offset:2px;position:relative;z-index:2}
-</style>
+<link rel="stylesheet" href="search-ui.css?v=202611300552">
 </head><body><div class="idea-lab-banner" role="note">TEST SITE: ideas only, not grhappenings.com</div>
 <div class="mast"><header><img class="brand" src="https://grhappenings.com/assets/brand/cityscape.png?v=202611300552" alt=""><div class="mast-copy"><h1>Grand Rapids Happenings</h1><p class="subtitle">Concerts, This Week and Next</p><p id="updated"></p></div><div class="mast-search" role="search"><label for="f-q">Search</label><input type="search" id="f-q" list="f-suggest" placeholder="Artist, venue, town, or date" enterkeyhint="search" autocomplete="off"><datalist id="f-suggest"></datalist></div></header></div>
 <nav class="segtoggle" aria-label="Section"><a href="index.html?v=202611300552" aria-current="page">Concerts</a><a href="sports.html?v=202611300552">Sports</a><a href="seasonal.html?v=202611300552">Seasonal</a></nav>
@@ -75,7 +19,7 @@
         </div>
         <div id="r-panel" hidden>
           <div class="r-dates"><label>From <input type="date" id="r-from"></label><label>To <input type="date" id="r-to"></label></div>
-          <div class="popgrid" id="r-chips"></div>
+          <div id="r-chips"></div>
           <p class="row"><button type="button" class="b primary" id="r-go">Show shows</button> <button type="button" class="b" id="r-back">Back to this week</button></p>
         </div>
       </div>
@@ -150,7 +94,6 @@
 </main>
 <div id="toast" role="status" hidden></div>
 <footer><p>By The Canasta Club LLC. Always confirm details with the venue.</p><p class="mail-addr">The Canasta Club LLC · PO Box 140186 · Grand Rapids, MI 49504</p><p class="disclosure">Disclosure: some ticket links may be affiliate links; we may earn a small commission at no extra cost to you. <a href="about.html#disclosure">Learn more</a>.</p><nav class="footlinks"><a href="index.html?v=202611300552">Concerts</a><a href="sports.html?v=202611300552">Sports</a><a href="seasonal.html?v=202611300552">Seasonal</a><a href="about.html">About</a><a href="about.html#contact">Contact</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="about.html#disclosure">Affiliate disclosure</a></nav><p class="xfoot"><a href="https://x.com/GRHappen17" target="_blank" rel="noopener me" aria-label="Follow Grand Rapids Happenings on X (@GRHappen17)">Follow on X · @GRHappen17</a></p></footer>
-<script src="config.js?v=202611300552"></script><script src="concerts.js?v=202611300552"></script><script src="bios.js?v=202611300552"></script><script src="ics.js?v=202611300552"></script><script src="venues.js?v=202611300552"></script><script src="date-range.js?v=202611300552"></script><script src="bio-modal.js?v=202611300552"></script><script src="marks.js?v=202611300552"></script><script src="pane.js?v=202611300552"></script><script src="app.js?v=202611300552"></script>
+<script src="config.js?v=202611300552"></script><script src="concerts.js?v=202611300552"></script><script src="bios.js?v=202611300552"></script><script src="ics.js?v=202611300552"></script><script src="venues.js?v=202611300552"></script><script src="date-range.js?v=202611300552"></script><script src="bio-modal.js?v=202611300552"></script><script src="marks.js?v=202611300552"></script><script src="pane.js?v=202611300552"></script><script src="search-core.js?v=202611300552"></script><script src="app.js?v=202611300552"></script>
 <script src="profiles.js?v=202611300552"></script><script src="track.js?v=202611300552"></script><script src="refresh.js?v=202611300552"></script>
-<script>(function(){const d=document.getElementById('f-drawer');if(!d)return;const s='a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';d.addEventListener('keydown',function(e){if(e.key!=='Tab'||d.hidden)return;const f=[...d.querySelectorAll(s)].filter(el=>el.offsetParent!==null);if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&(document.activeElement===a||document.activeElement===d)){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}});})();</script>
 </body></html>
