@@ -17,7 +17,7 @@
   function offset(q) { // "-04:00" or "-05:00" for Detroit on that date
     const guess = new Date(Date.UTC(q.y, q.mo - 1, q.d, q.h + 5, q.mi));
     const s = new Intl.DateTimeFormat('en-US', { timeZone: TZ, timeZoneName: 'longOffset' }).format(guess);
-    const m = /GMT([+-]\d{2}):?(\d{2})?/.exec(s); return m  `${m[1]}:${m[2] || '00'}` : '-05:00';
+    const m = /GMT([+-]\d{2}):?(\d{2})?/.exec(s); return m ? `${m[1]}:${m[2] || '00'}` : '-05:00';
   }
   const iso = q => `${q.y}-${p(q.mo)}-${p(q.d)}T${p(q.h)}:${p(q.mi)}:00${offset(q)}`;
   const slugAll = s => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -28,9 +28,9 @@
   // A second show on the same date with the same title (matinee and evening) sets disambiguate
   // so the two cards, hash links, and calendar UIDs do not collapse into one.
   const id = c => {
-    const extra = c.disambiguate  c.time  '-' + c.time : '';
+    const extra = c.disambiguate && c.time ? '-' + c.time : '';
     const f = slugAll(c.date + '-' + c.artist + extra);
-    return f.length <= 60  f : f.slice(0, 53).replace(/-$/, '') + '-' + hash(f + '|' + (c.time || ''));
+    return f.length <= 60 ? f : f.slice(0, 53).replace(/-$/, '') + '-' + hash(f + '|' + (c.time || ''));
   };
   function disambiguate(list) {
     const counts = {};
@@ -46,7 +46,7 @@
   // Personal marks (marks.js) for the per-card download / Google link only; subscribe feeds never pass a mark.
   const PREFIX = { going: '★ Going: ', interested: '♥ Interested: ' };
   const title = (c, mark) => (PREFIX[mark] || '') + c.artist;
-  const markLines = mark => mark === 'going'  ['STATUS:CONFIRMED'] : mark === 'interested'  ['STATUS:TENTATIVE', 'TRANSP:TRANSPARENT'] : [];
+  const markLines = mark => mark === 'going' ? ['STATUS:CONFIRMED'] : mark === 'interested' ? ['STATUS:TENTATIVE', 'TRANSP:TRANSPARENT'] : [];
   function vevent(c, mark) {
     return ['BEGIN:VEVENT', `UID:${id(c)}@gr-concerts`, `DTSTAMP:${(c.added || c.date).replace(/-/g, '')}T120000Z`,
       `DTSTART;TZID=${TZ}:${stamp(parts(c))}`, `DTEND;TZID=${TZ}:${stamp(parts(c, 3))}`,
@@ -63,40 +63,40 @@
   function google(c, mark) {
     const q = new URLSearchParams({ action: 'TEMPLATE', text: title(c, mark), dates: `${stamp(parts(c))}/${stamp(parts(c, 3))}`,
       ctz: TZ, location: c.venue + ', Grand Rapids, MI', details: `Tickets/info: ${c.link}` });
-    return 'https://calendar.google.com/calendar/render' + q;
+    return 'https://calendar.google.com/calendar/render?' + q;
   }
   if (typeof CONCERTS !== 'undefined') disambiguate(CONCERTS);
   // Site logo already published on grhappenings.com (web app icon). Not a photo of any show.
   const BRAND_IMAGE = 'https://grhappenings.com/icons/icon-512.png';
   function eventDescription(c, bio) {
-    const text = bio  String(bio).trim();
+    const text = bio && String(bio).trim();
     if (text) return text;
-    const genre = c.genre  String(c.genre).trim() : '';
-    const venue = c.venue  String(c.venue).trim() : '';
-    const time = c.time  String(c.time).trim() : '';
-    const place = genre  venue  genre + ' at ' + venue : (genre || venue);
+    const genre = c.genre ? String(c.genre).trim() : '';
+    const venue = c.venue ? String(c.venue).trim() : '';
+    const time = c.time ? String(c.time).trim() : '';
+    const place = genre && venue ? genre + ' at ' + venue : (genre || venue);
     const head = [place, time].filter(Boolean).join('. ');
-    return (head  head + '. ' : '') + 'Tickets/info via primary source.';
+    return (head ? head + '. ' : '') + 'Tickets/info via primary source.';
   }
   // A listing price is only a dedicated field, never prose in the title or notes
   // ("free parking", "(free, 21+)", "$2 cover" are not a price). "free" means 0.
   function offerPrice(raw) {
-    if (typeof raw === 'number'  Number.isFinite(raw)  raw >= 0) return raw;
+    if (typeof raw === 'number' && Number.isFinite(raw) && raw >= 0) return raw;
     if (typeof raw !== 'string') return null;
     const s = raw.trim();
     if (/^free$/i.test(s)) return 0;
     const m = /^\$?(\d+(?:\.\d{1,2})?)$/.exec(s);
-    return m  +m[1] : null;
+    return m ? +m[1] : null;
   }
   // Recommended Event fields we can fill from a listing. offers is included only with a
   // price, and only when the listing already has a structured price or explicit free
   // admission (price / free / admission). concerts.js, sports.js and seasonal.js have none.
   function eventLd(c, bio) {
-    const link = c.link  /^https?:\/\//i.test(c.link)  c.link : '';
+    const link = c.link && /^https?:\/\//i.test(c.link) ? c.link : '';
     const out = { endDate: iso(parts(c, 3)), description: eventDescription(c, bio), image: BRAND_IMAGE };
-    const price = c  Object.prototype.hasOwnProperty.call(c, 'price')  offerPrice(c.price)
-      : c  c.free === true  0
-      : c  Object.prototype.hasOwnProperty.call(c, 'admission')  offerPrice(c.admission)
+    const price = c && Object.prototype.hasOwnProperty.call(c, 'price') ? offerPrice(c.price)
+      : c && c.free === true ? 0
+      : c && Object.prototype.hasOwnProperty.call(c, 'admission') ? offerPrice(c.admission)
       : null;
     if (price != null) {
       const offers = { '@type': 'Offer', price, priceCurrency: 'USD' };
@@ -111,5 +111,5 @@
     return out;
   }
   const api = { calendar, google, title, id, slug, disambiguate, startISO: c => iso(parts(c)), endISO: c => iso(parts(c, 3)), to24, eventLd };
-  if (typeof module !== 'undefined'  module.exports) module.exports = api; else root.GRICS = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.GRICS = api;
 })(this);

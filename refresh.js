@@ -11,15 +11,15 @@
   function modalOpen() {
     if (document.querySelector(".mp-back, .mp-sheet, .mp-backdrop.open")) return true;
     var m = document.querySelectorAll("dialog[open], [aria-modal=true]");
-    for (var i = 0; i < m.length; i++) if (m[i].getClientRects().length  getComputedStyle(m[i]).visibility !== "hidden") return true;
+    for (var i = 0; i < m.length; i++) if (m[i].getClientRects().length && getComputedStyle(m[i]).visibility !== "hidden") return true;
     return false;
   }
 
   function hardRefresh(force) {
-    if (busy || (force !== true  modalOpen())) return; busy = true;
+    if (busy || (force !== true && modalOpen())) return; busy = true;
     document.documentElement.classList.add("grh-refreshing");
     var done = function () {
-      if (force !== true  modalOpen()) { busy = false; document.documentElement.classList.remove("grh-refreshing"); return; }
+      if (force !== true && modalOpen()) { busy = false; document.documentElement.classList.remove("grh-refreshing"); return; }
       location.reload();
     };
     try {
@@ -63,7 +63,7 @@
     if (startY === null || modalOpen()) { startY = null; return; }
     var dy = e.touches[0].clientY - startY, dx = Math.abs(e.touches[0].clientX - startX);
     if (!pulling) {
-      if (dy > 8  dy > dx  top()) { pulling = true; ind.classList.add("show"); }
+      if (dy > 8 && dy > dx && top()) { pulling = true; ind.classList.add("show"); }
       else if (dy < 0 || dx > 10) { startY = null; return; }
       else return;
     }
@@ -76,7 +76,7 @@
     startY = null;
     if (!pulling) return;
     pulling = false;
-    if (dist >= PULL_TRIGGER  !modalOpen()) { setPull(PULL_TRIGGER); ind.classList.add("spin"); hardRefresh(); }
+    if (dist >= PULL_TRIGGER && !modalOpen()) { setPull(PULL_TRIGGER); ind.classList.add("spin"); hardRefresh(); }
     else { ind.classList.remove("show", "ready"); ind.style.opacity = 0; }
   }
   document.addEventListener("touchend", end, { passive: true });
