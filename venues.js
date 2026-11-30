@@ -182,6 +182,23 @@ const VENUES = {
   "Trinity Health Arena": "470 W Western, Muskegon, MI 49440",
   "Waldo Stadium (Western Michigan University)": "Waldo Stadium, Western Michigan University, Kalamazoo, MI",
   "Wings Event Center": "Wings Event Center, Kalamazoo, MI",
+  "Grand Rapids Public Museum": "272 Pearl St NW, Grand Rapids, MI 49504",
+  "Gerald R. Ford Presidential Museum": "Gerald R. Ford Presidential Museum, Grand Rapids, MI",
+  "Muskegon Museum of Art": "296 W. Webster Ave, Muskegon, MI 49440",
+  "The Block (West Michigan Symphony)": "The Block, Muskegon, MI",
+  "VanDyk Mortgage Convention Center": "VanDyk Mortgage Convention Center, Muskegon, MI",
+  "Cornerstone University": "Cornerstone University, Grand Rapids, MI",
+  "Michigan Moonshine": "4005 Chicago Dr SW, Grandville, MI 49418",
+  "The Dungeon (Grandville)": "3594 Chicago Dr SW, Grandville, MI 49418",
+  "Downtown Grandville Commons, Grandville": "Downtown Grandville Commons, Grandville, MI 49418",
+  "Kentwood Community Center": "4755 Walma Ave SE, Kentwood, MI 49512",
+  "Kentwood Community Center, 4755 Walma Ave SE, Kentwood": "4755 Walma Ave SE, Kentwood, MI 49512",
+  "Downtown Grand Haven": "Downtown Grand Haven, Grand Haven, MI 49417",
+  "Tri-Cities Historical Museum, 200 Washington Street, Grand Haven": "200 Washington Street, Grand Haven, MI 49417",
+  "Grand Rapids Children's Museum, 11 Sheldon Ave NE, Grand Rapids": "11 Sheldon Ave NE, Grand Rapids, MI 49503",
+  "The Brewer's Lounge (Pigeon Hill Brewing)": "895 4th St, Muskegon, MI 49440",
+  "The Brewer's Lounge (Pigeon Hill Brewing), 895 4th St, Muskegon": "895 4th St, Muskegon, MI 49440",
+  "Muskegon Museum of Art, 296 W. Webster Ave, Muskegon": "296 W. Webster Ave, Muskegon, MI 49440",
 };
 (function (root) {
   const NEAR = /\b(MI|Michigan|Grand Rapids|Grandville|Walker|Wyoming|Kentwood|Ada|Comstock Park|Rockford|Lowell|Allendale|Jenison|Hudsonville|Cascade|East Grand Rapids|Byron Center|Caledonia|Holland|Zeeland|Sparta|Cedar Springs|Belmont|Standale|Coopersville|Grand Haven|Muskegon|Whitehall|Kent City|Sand Lake|Gowen|Dorr|Saugatuck|Douglas|Fennville|Wayland|Kalamazoo|Marne|Ionia|Allegan|Battle Creek|New Buffalo|Mt\.? Pleasant|Mount Pleasant)\b/;
