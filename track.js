@@ -116,7 +116,6 @@
   var send = function (path, title) {
     try {
       return; /* idea-lab: analytics disabled */
-      else if (queue.length < 20) queue.push([path, title]);
     } catch (e) {}
   };
   /* flush events fired before count.js finished loading */
