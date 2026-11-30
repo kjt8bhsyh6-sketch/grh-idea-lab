@@ -150,9 +150,29 @@ const VENUES = {
   "Woodfield Apartments": "860 Woodfield East Drive Southeast, Grand Rapids, MI 49508",
   "Wyoming Senior Center": "2380 De Hoop Avenue, Wyoming, MI 49509",
   "York Creek Apartments": "650 York Creek Drive Northwest, Comstock Park, MI 49321",
+  // Batch 2 venues added 2026-11-30 (test site only)
+  "Beckering Family Carillon Tower (GVSU Pew Campus)": "Beckering Family Carillon Tower, GVSU Pew Grand Rapids Campus, Grand Rapids, MI",
+  "Cook Carillon Tower (GVSU Allendale)": "Cook Carillon Tower, Grand Valley State University, Allendale, MI 49401",
+  "Cook-DeWitt Center (GVSU Allendale)": "Cook-DeWitt Center, Grand Valley State University, Allendale, MI 49401",
+  "Downtown Holland": "150 West 8th Street, Holland, MI 49423",
+  "Fulton Street Market": "1145 Fulton Street East, Grand Rapids, MI 49503",
+  "Grand Rapids Art Museum": "101 Monroe Center St NW, Grand Rapids, MI 49503",
+  "Grand Rapids Downtown Market (RÁK)": "435 Ionia Ave SW, Grand Rapids, MI 49503",
+  "Hackley Public Library": "316 W. Webster Ave., Muskegon, MI 49440",
+  "Holland Farmers Market": "Downtown Holland, Holland, MI 49423",
+  "Hope Church (Holland)": "77 W. 11th Street, Holland, MI 49423",
+  "Louis Armstrong Theatre (GVSU Allendale)": "Louis Armstrong Theatre, Grand Valley State University, Allendale, MI 49401",
+  "Loutit District Library": "407 Columbus Avenue, Grand Haven, MI 49417",
+  "New Holland Brewing (Downtown)": "66 E 8th Street, Holland, MI 49423",
+  "Odd Side Ales": "41 Washington St, Grand Haven, MI 49417",
+  "Pigeon Creek Park": "12524 Stanton St, Grand Haven, MI 49417",
+  "Sherman Van Solkema Recital Hall (GVSU Allendale)": "Sherman Van Solkema Recital Hall, Grand Valley State University, Allendale, MI 49401",
+  "The Playhouse at White Lake": "304 S. Mears Ave, Whitehall, MI 49461",
+  "West Ottawa Performing Arts Center": "3685 Butternut Drive, Holland, MI 49424",
+  "Windmill Island Gardens": "1 Lincoln Ave, Holland, MI 49423",
 };
 (function (root) {
-  const NEAR = /\b(MI|Michigan|Grand Rapids|Grandville|Walker|Wyoming|Kentwood|Ada|Comstock Park|Rockford|Lowell|Allendale|Jenison|Hudsonville|Cascade|East Grand Rapids|Byron Center|Caledonia|Holland|Zeeland|Sparta|Cedar Springs|Belmont|Standale|Coopersville|Grand Haven|Muskegon|Kent City|Sand Lake|Gowen|Dorr|Saugatuck|Douglas|Fennville|Wayland|Battle Creek|New Buffalo|Mt\.? Pleasant|Mount Pleasant)\b/;
+  const NEAR = /\b(MI|Michigan|Grand Rapids|Grandville|Walker|Wyoming|Kentwood|Ada|Comstock Park|Rockford|Lowell|Allendale|Jenison|Hudsonville|Cascade|East Grand Rapids|Byron Center|Caledonia|Holland|Zeeland|Sparta|Cedar Springs|Belmont|Standale|Coopersville|Grand Haven|Muskegon|Whitehall|Kent City|Sand Lake|Gowen|Dorr|Saugatuck|Douglas|Fennville|Wayland|Battle Creek|New Buffalo|Mt\.? Pleasant|Mount Pleasant)\b/;
   function query(name) {
     name = String(name || '').trim();
     const V = (typeof VENUES !== 'undefined' && VENUES) || {};
