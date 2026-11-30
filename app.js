@@ -88,9 +88,18 @@
       if (dt.getUTCMonth() + 1 !== mo || dt.getUTCDate() !== da) return null;
       return { range: [iso, iso], label: fmt(iso) };
     });
-    consume(/\b(sun(?:day)?|mon(?:day)?|tue(?:s(?:day)?)?|wed(?:nesday)?|thu(?:r(?:s(?:day)?)?)?|fri(?:day)?|sat(?:urday)?)\b/i, m => {
+    // Weekday as date ONLY when it is the entire query or follows "on", "this", or "next" (so "Zero Sun" stays text).
+    consume(/^\s*(sun(?:day)?|mon(?:day)?|tue(?:s(?:day)?)?|wed(?:nesday)?|thu(?:r(?:s(?:day)?)?)?|fri(?:day)?|sat(?:urday)?)\s*$/i, m => {
       const target = DAYS[m[1].toLowerCase()];
       const diff = (target - dow(today) + 7) % 7;
+      const iso = addDays(today, diff);
+      return { range: [iso, iso], label: fmt(iso) };
+    });
+    consume(/\b(on|this|next)\s+(sun(?:day)?|mon(?:day)?|tue(?:s(?:day)?)?|wed(?:nesday)?|thu(?:r(?:s(?:day)?)?)?|fri(?:day)?|sat(?:urday)?)\b/i, m => {
+      const mod = m[1].toLowerCase();
+      const target = DAYS[m[2].toLowerCase()];
+      let diff = (target - dow(today) + 7) % 7;
+      if (mod === 'next' && diff === 0) diff = 7;
       const iso = addDays(today, diff);
       return { range: [iso, iso], label: fmt(iso) };
     });
@@ -107,16 +116,8 @@
     return m ? m[1].trim() : TOWN_UNKNOWN;
   }
   const hasAnyCoords = Object.values(VMAP).some(v => v && typeof v === 'object' && Number.isFinite(v.lat) && Number.isFinite(v.lng));
-  const missingVenueAddrs = [...new Set(shows.map(c => c.venue).filter(v => townOf(v) === TOWN_UNKNOWN))];
   const distNoteEl = $('#f-dist-note');
-  if (distNoteEl) {
-    if (!hasAnyCoords) {
-      distNoteEl.textContent = 'Distance filter unavailable: venue coordinates are not in venues.js.' +
-        (missingVenueAddrs.length ? ` (${missingVenueAddrs.length} venue${missingVenueAddrs.length === 1 ? '' : 's'} also lack a town in venues.js.)` : '');
-    } else {
-      distNoteEl.hidden = true;
-    }
-  }
+  if (distNoteEl && hasAnyCoords) distNoteEl.hidden = true;
 
 
   // Price: ONLY where data explicitly states Free or a dollar price; never guessed.
@@ -147,13 +148,14 @@
   }
 
 
-  // Category chips derived strictly from existing genre values.
+  // Category chips derived strictly from existing genre values ("Dance Party" -> Music; "Dance"/ballet -> Theater & Arts).
   const CAT_ORDER = ['Music', 'Comedy', 'Classical & Choral', 'Theater & Arts', 'Family', 'Arena & Sports'];
   function categoryOf(genre) {
-    const g = String(genre || '');
+    const g = String(genre || '').trim();
     if (/comedy|stand-?up|improv/i.test(g)) return 'Comedy';
     if (/classical|orchestral|choral|symphony|opera/i.test(g)) return 'Classical & Choral';
-    if (/theat(?:er|re)|musical|ballet|dance|broadway|arts|live show/i.test(g)) return 'Theater & Arts';
+    if (/dance\s+party/i.test(g)) return 'Music';
+    if (/theat(?:er|re)|musical|ballet|\bdance\b|broadway|arts|live show/i.test(g)) return 'Theater & Arts';
     if (/family|kids/i.test(g)) return 'Family';
     if (/arena|sports|wrestling|monster|circus/i.test(g)) return 'Arena & Sports';
     return 'Music';
@@ -247,10 +249,12 @@
       b.setAttribute('aria-pressed', String(on));
     });
   }
-  function setSelectIfValid(el, val) {
+  function setSelectIfValid(el, val, ci) {
     if (!el) return;
-    const ok = val && [...el.options].some(o => o.value === val);
-    el.value = ok ? val : '';
+    if (!val) { el.value = ''; return; }
+    const low = val.toLowerCase();
+    const match = [...el.options].find(o => ci ? o.value.toLowerCase() === low : o.value === val);
+    el.value = match ? match.value : '';
   }
 
 
@@ -258,16 +262,20 @@
   function applyFromUrl() {
     const p = new URLSearchParams(location.search);
     if (qEl) qEl.value = p.get('q') || '';
-    setWhenUI(['tonight', 'weekend', 'next7'].includes(p.get('when')) ? p.get('when') : '');
-    setCatUI(presentCats.includes(p.get('cat')) ? p.get('cat') : '');
-    setSelectIfValid(townEl, p.get('town'));
-    setSelectIfValid(venueEl, p.get('venue'));
-    setSelectIfValid(genreEl, p.get('genre'));
-    setSelectIfValid(priceEl, p.get('price'));
-    setSelectIfValid(ageEl, p.get('age'));
-    setSelectIfValid(mineEl, p.get('mine'));
+    const rawWhen = (p.get('when') || '').toLowerCase();
+    setWhenUI(['tonight', 'weekend', 'next7'].includes(rawWhen) ? rawWhen : '');
+    const rawCat = (p.get('cat') || '').toLowerCase();
+    const matchedCat = presentCats.find(cat => cat.toLowerCase() === rawCat) || '';
+    setCatUI(matchedCat);
+    setSelectIfValid(townEl, p.get('town'), true);
+    setSelectIfValid(venueEl, p.get('venue'), true);
+    setSelectIfValid(genreEl, p.get('genre'), true);
+    const rawPrice = p.get('price') || (p.get('free') === '1' ? 'free' : '');
+    setSelectIfValid(priceEl, rawPrice, true);
+    setSelectIfValid(ageEl, p.get('age'), true);
+    setSelectIfValid(mineEl, p.get('mine'), true);
     if (newEl) newEl.checked = p.get('new') === '1';
-    const wk = p.get('week');
+    const wk = (p.get('week') || '').toLowerCase();
     if (pane && ['this', 'next', 'later'].includes(wk) && pane.week() !== wk) pane.setWeek(wk);
   }
   function syncUrl(push) {
@@ -281,6 +289,7 @@
     setOrDel('venue', venueEl ? venueEl.value : '');
     setOrDel('genre', genreEl ? genreEl.value : '');
     setOrDel('price', priceEl ? priceEl.value : '');
+    p.delete('free');
     setOrDel('age', ageEl ? ageEl.value : '');
     setOrDel('mine', mineEl ? mineEl.value : '');
     setOrDel('new', newEl && newEl.checked ? '1' : '');
@@ -348,7 +357,13 @@
       note.hidden = false;
       const span = activeRg[0] === activeRg[1] ? md(activeRg[0]) : `${md(activeRg[0])} to ${md(activeRg[1])}`;
       note.textContent = `${list.length} show${list.length === 1 ? '' : 's'}` + (list.length < all.length ? ` (of ${all.length}, filters on)` : '') + ` for ${activeLabel} (${span})`;
-    } else note.hidden = true;
+    } else if (hasFilter) {
+      note.hidden = false;
+      note.textContent = `${list.length} show${list.length === 1 ? '' : 's'} (of ${all.length}) in ${WEEK_NAME[wk]}`;
+    } else {
+      note.hidden = true;
+      note.textContent = '';
+    }
     const windowStart = inR ? activeRg[0] : WEEKS.ranges[wk][0];
     const empty = all.length ? 'No shows match these filters.' : (inR ? 'Nothing listed in those dates yet; check back, we add shows daily.' : (wk === 'this' ? 'No shows this week.' : wk === 'next' ? 'No shows next week.' : 'Nothing listed later yet.'));
     const agenda = $('#agenda');
