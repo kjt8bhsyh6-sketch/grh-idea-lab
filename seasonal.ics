@@ -14,7 +14,7 @@ DTEND;VALUE=DATE:20261225
 SUMMARY:Grand Rapids Christkindl Markt
 LOCATION:Downtown Market\, 435 Ionia Ave SW\, Grand Rapids\, MI
 DESCRIPTION:Holiday Market. Nov 18–Dec 24 · Wed 11 AM–8 PM\, Thu–Fri 11 AM
- –9 PM\, Sat 10 AM–9 PM\, Sun 10 AM–8 PM · closed Mon/Tue  Thanksgiving\;
+ –9 PM\, Sat 10 AM–9 PM\, Sun 10 AM–8 PM · closed Mon/Tue & Thanksgiving\;
   special hours Nov 25 10 AM–5 PM\, Dec 21–23 11 AM–9 PM\, Dec 24 10 AM–3 
  PM. Info: https://christkindlmarktgr.com/ (confirm details with the organ
  izer)
@@ -28,7 +28,7 @@ DTSTART;VALUE=DATE:20261118
 DTEND;VALUE=DATE:20261224
 SUMMARY:Holiday Market at Studio Park
 LOCATION:Studio Park Piazza\, downtown\, Grand Rapids\, MI
-DESCRIPTION:Holiday Market. Nov 18–Dec 23 · Wed–Sun (closed Mon/Tue  Than
+DESCRIPTION:Holiday Market. Nov 18–Dec 23 · Wed–Sun (closed Mon/Tue & Than
  ksgiving). Info: https://www.studioparkgr.com/holiday-market (confirm det
  ails with the organizer)
 URL:https://www.studioparkgr.com/holiday-market
@@ -44,7 +44,7 @@ SUMMARY:Holland Kerstmarkt (European Outdoor Christmas Market)
 LOCATION:8th Street Marketplace\, 150 W 8th St\, Holland\, Grand Rapids\, 
  MI
 DESCRIPTION:Christmas Market. Select Fri–Sat Nov 20–Dec 19 · Fri 3–8 PM\, 
- Sat 9 AM–7 PM · free admission\, 45 artisan  food booths. Info: https://
+ Sat 9 AM–7 PM · free admission\, 45 artisan & food booths. Info: https://
  www.holland.org/kerstmarkt/ (confirm details with the organizer)
 URL:https://www.holland.org/kerstmarkt/
 TRANSP:TRANSPARENT
@@ -68,10 +68,10 @@ UID:2026-11-24-christmas-holiday-traditions-at-meijer-gardens@gr-seasonal
 DTSTAMP:20261020T120000Z
 DTSTART;VALUE=DATE:20261124
 DTEND;VALUE=DATE:20270111
-SUMMARY:Christmas  Holiday Traditions at Meijer Gardens
+SUMMARY:Christmas & Holiday Traditions at Meijer Gardens
 LOCATION:Frederik Meijer Gardens\, 1000 E Beltline Ave NE\, Grand Rapids\,
   MI
-DESCRIPTION:Holiday Exhibit. Nov 24–Jan 10 · 40+ holiday displays  Railwa
+DESCRIPTION:Holiday Exhibit. Nov 24–Jan 10 · 40+ holiday displays & Railwa
  y Garden\; tree lighting Nov 24\, 6–8 PM. Info: https://www.meijergardens
  .org/christmas-holiday-traditions/ (confirm details with the organizer)
 URL:https://www.meijergardens.org/christmas-holiday-traditions/
@@ -112,8 +112,8 @@ DTSTART;VALUE=DATE:20261127
 DTEND;VALUE=DATE:20261228
 SUMMARY:Crane Orchards Holiday Light Show
 LOCATION:Crane Orchards\, 6080 124th Ave\, Fennville\, Grand Rapids\, MI
-DESCRIPTION:Holiday Lights. Nov 27–Dec 27 · Wed  Thu 6–8 PM\, Fri  Sat 6
- –10 PM\, Sun 6–8 PM · closed Mon  Tue · drive-through\, pay at the gate.
+DESCRIPTION:Holiday Lights. Nov 27–Dec 27 · Wed & Thu 6–8 PM\, Fri & Sat 6
+ –10 PM\, Sun 6–8 PM · closed Mon & Tue · drive-through\, pay at the gate.
   Info: https://www.craneorchards.com/lightshow (confirm details with the 
  organizer)
 URL:https://www.craneorchards.com/lightshow
@@ -124,7 +124,7 @@ UID:2026-11-28-santa-claus-meet-greet-at-meijer-gardens@gr-seasonal
 DTSTAMP:20261023T120000Z
 DTSTART;VALUE=DATE:20261128
 DTEND;VALUE=DATE:20261220
-SUMMARY:Santa Claus Meet  Greet at Meijer Gardens
+SUMMARY:Santa Claus Meet & Greet at Meijer Gardens
 LOCATION:Frederik Meijer Gardens\, 1000 E Beltline Ave NE\, Grand Rapids\,
   MI
 DESCRIPTION:Santa Visit. Saturdays Nov 28\, Dec 5\, 12\, 19 · 1–4 PM (incl
@@ -142,7 +142,7 @@ DTEND;VALUE=DATE:20261206
 SUMMARY:Santa’s Magical Reindeer Meet and Greet at Meijer Gardens
 LOCATION:Michigan's Farm Garden\, Frederik Meijer Gardens\, 1000 E Beltlin
  e Ave NE\, Grand Rapids\, MI
-DESCRIPTION:Santa Visit. Sat Nov 28  Sat Dec 5 · see event page for times
+DESCRIPTION:Santa Visit. Sat Nov 28 & Sat Dec 5 · see event page for times
  . Info: https://www.meijergardens.org/events/santas-magical-reindeer-meet
  -and-greet/ (confirm details with the organizer)
 URL:https://www.meijergardens.org/events/santas-magical-reindeer-meet-and-
@@ -155,11 +155,11 @@ UID:2026-11-30-eastown-holiday-craft-event-ornaments-letters-to-@gr-season
 DTSTAMP:20261024T120000Z
 DTSTART;VALUE=DATE:20261130
 DTEND;VALUE=DATE:20261201
-SUMMARY:Eastown Holiday Craft Event (ornaments  letters to Santa)
+SUMMARY:Eastown Holiday Craft Event (ornaments & letters to Santa)
 LOCATION:Eastown Community Association office\, 415 Ethel Ave SE\, Eastown
  \, Grand Rapids\, MI
 DESCRIPTION:Holiday Family Event. Mon Nov 30 · 5–7 PM · free\, all ages: m
- ake an ornament for the Eastown Tree Lighting  mail letters to Santa at 
+ ake an ornament for the Eastown Tree Lighting & mail letters to Santa at 
  the North Pole Express Mailbox. Info: https://www.eastown.org/events (con
  firm details with the organizer)
 URL:https://www.eastown.org/events
@@ -175,7 +175,7 @@ SUMMARY:Downtown Holland Parade of Lights (with Sinterklaas)
 LOCATION:Downtown Holland\, 8th St from Columbia Ave to 150 W 8th St\, Gra
  nd Rapids\, MI
 DESCRIPTION:Holiday Parade. Tue Dec 1 · starts 6:30 PM · 80+ illuminated f
- loats  Sinterklaas arrival. Info: https://www.holland.org/parade-of-ligh
+ loats & Sinterklaas arrival. Info: https://www.holland.org/parade-of-ligh
  ts/ (confirm details with the organizer)
 URL:https://www.holland.org/parade-of-lights/
 TRANSP:TRANSPARENT
@@ -185,11 +185,11 @@ UID:2026-12-01-dutch-winterfest-sinterklaas-shuffle-in-holland@gr-seasonal
 DTSTAMP:20261023T120000Z
 DTSTART;VALUE=DATE:20261201
 DTEND;VALUE=DATE:20261206
-SUMMARY:Dutch Winterfest  Sinterklaas Shuffle in Holland
-LOCATION:Downtown Holland  Tulip Time Office\, 42 W 8th St\, Holland\, Gr
+SUMMARY:Dutch Winterfest & Sinterklaas Shuffle in Holland
+LOCATION:Downtown Holland & Tulip Time Office\, 42 W 8th St\, Holland\, Gr
  and Rapids\, MI
 DESCRIPTION:Holiday Festival. Dec 1–5 · Delft Downtown\, Dutch Skate\, Hol
- iday Huis Tour  Sinterklaas Shuffle (Dec 4–5). Info: https://www.tulipti
+ iday Huis Tour & Sinterklaas Shuffle (Dec 4–5). Info: https://www.tulipti
  me.com/dutch-winterfest (confirm details with the organizer)
 URL:https://www.tuliptime.com/dutch-winterfest
 TRANSP:TRANSPARENT
@@ -203,7 +203,7 @@ DTEND;VALUE=DATE:20261216
 SUMMARY:Cultural Sounds of the Season with Santa at Meijer Gardens
 LOCATION:Frederik Meijer Gardens\, 1000 E Beltline Ave NE\, Grand Rapids\,
   MI
-DESCRIPTION:Santa Visit. Tuesdays Dec 1\, 8  15 · 6–8 PM · seasonal music
+DESCRIPTION:Santa Visit. Tuesdays Dec 1\, 8 & 15 · 6–8 PM · seasonal music
   and a visit with Santa. Info: https://www.meijergardens.org/events/cultu
  ral-sounds-of-the-season-with-santa/?occurrence=2026-12-01 (confirm detai
  ls with the organizer)
@@ -217,11 +217,11 @@ UID:2026-12-03-victorian-christmas-winter-afternoon-tea-at-high-@gr-season
 DTSTAMP:20261023T120000Z
 DTSTART;VALUE=DATE:20261203
 DTEND;VALUE=DATE:20270201
-SUMMARY:Victorian Christmas  Winter Afternoon Tea at High Tea GR
+SUMMARY:Victorian Christmas & Winter Afternoon Tea at High Tea GR
 LOCATION:High Tea GR\, 1522 Wealthy St SE\, Grand Rapids\, MI
 DESCRIPTION:Holiday Tea. Dec 3–Jan 31 · Thu 11 AM–5:30 PM\, Fri–Sun 10 AM–
  5:30 PM (last seating 4 PM) · Full Afternoon Tea $45\, Half $30\, Fairy T
- ea (8  under) $22. Info: https://www.highteagr.com/events/victorian-chri
+ ea (8 & under) $22. Info: https://www.highteagr.com/events/victorian-chri
  stmas-winter-themed-menu (confirm details with the organizer)
 URL:https://www.highteagr.com/events/victorian-christmas-winter-themed-men
  u
@@ -233,11 +233,11 @@ UID:2026-12-03-uptown-shop-hop-eastown-holiday-tree-lighting-wit@gr-season
 DTSTAMP:20261023T120000Z
 DTSTART;VALUE=DATE:20261203
 DTEND;VALUE=DATE:20261204
-SUMMARY:Uptown Shop Hop  Eastown Holiday Tree Lighting with Santa
-LOCATION:Harmony Brewing  Wealthy St SE\, 1551 Lake Dr SE\, Eastown\, Gra
+SUMMARY:Uptown Shop Hop & Eastown Holiday Tree Lighting with Santa
+LOCATION:Harmony Brewing & Wealthy St SE\, 1551 Lake Dr SE\, Eastown\, Gra
  nd Rapids\, MI
-DESCRIPTION:Santa Visit. Thu Dec 3 · Uptown Shop Hop  free Jolly Trolleys
-  3–9:30 PM\; Eastown Tree Lighting\, Santa photos  free hot cocoa 5–8 PM
+DESCRIPTION:Santa Visit. Thu Dec 3 · Uptown Shop Hop & free Jolly Trolleys
+  3–9:30 PM\; Eastown Tree Lighting\, Santa photos & free hot cocoa 5–8 PM
   (lighting 7 PM). Info: https://uptowngr.com/shop-hop/ (confirm details w
  ith the organizer)
 URL:https://uptowngr.com/shop-hop/
@@ -252,7 +252,7 @@ SUMMARY:Magic at the Mill at Windmill Island Gardens
 LOCATION:Windmill Island Gardens\, 1 Lincoln Ave\, Holland\, Grand Rapids\
  , MI
 DESCRIPTION:Holiday Lights. Fri–Sat Dec 4–5\, 11–12\, 18–19 · 5–9 PM · 1\,
- 000 synchronized LED tulips\, Dutch street organ\, carousel  Sinterklaas
+ 000 synchronized LED tulips\, Dutch street organ\, carousel & Sinterklaas
   ($10 adults\, $5 ages 3–15\, advance tickets required). Info: https://ww
  w.windmillisland.com/magic-at-the-mill (confirm details with the organize
  r)
@@ -264,7 +264,7 @@ UID:2026-12-04-fennville-holiday-parade-tree-lighting@gr-seasonal
 DTSTAMP:20261023T120000Z
 DTSTART;VALUE=DATE:20261204
 DTEND;VALUE=DATE:20261205
-SUMMARY:Fennville Holiday Parade  Tree Lighting
+SUMMARY:Fennville Holiday Parade & Tree Lighting
 LOCATION:Downtown Fennville\, E Main St\, Fennville\, Grand Rapids\, MI
 DESCRIPTION:Holiday Parade. Fri Dec 4 · starts 6 PM. Info: https://saugatu
  ck.com/event/fennville-holiday-parade-and-tree-lighting/ (confirm details
@@ -279,7 +279,7 @@ UID:2026-12-05-lowell-christmas-festivities-night-time-santa-par@gr-season
 DTSTAMP:20261022T120000Z
 DTSTART;VALUE=DATE:20261205
 DTEND;VALUE=DATE:20261206
-SUMMARY:Lowell Christmas Festivities  Night-Time Santa Parade
+SUMMARY:Lowell Christmas Festivities & Night-Time Santa Parade
 LOCATION:Downtown Lowell (S Broadway St to Main St)\, Grand Rapids\, MI
 DESCRIPTION:Holiday Parade. Sat Dec 5 · Santa on the Showboat 2–4 PM\; par
  ade 6 PM. Info: https://www.discoverlowell.org/christmas-festivities/ (co
@@ -297,7 +297,7 @@ SUMMARY:SCA Outdoor Holiday Market (Saugatuck Center for the Arts)
 LOCATION:Saugatuck Center for the Arts\, 400 Culver St\, Saugatuck\, Grand
   Rapids\, MI
 DESCRIPTION:Holiday Market. Sat Dec 5 · 9 AM–3 PM · artisan market\, craft
-  cocktails  music under the pavilion. Info: https://sc4a.org/markets/ (c
+  cocktails & music under the pavilion. Info: https://sc4a.org/markets/ (c
  onfirm details with the organizer)
 URL:https://sc4a.org/markets/
 TRANSP:TRANSPARENT
@@ -311,7 +311,7 @@ SUMMARY:Saugatuck Whootville Christmas Parade
 LOCATION:Downtown Saugatuck\, 102 Butler St\, Saugatuck\, Grand Rapids\, M
  I
 DESCRIPTION:Holiday Parade. Sat Dec 5 · 11 AM–12 PM (lineup 10:15 AM at Ma
- son  Griffith). Info: https://saugatuck.com/event/saugatuck-whootville-c
+ son & Griffith). Info: https://saugatuck.com/event/saugatuck-whootville-c
  hristmas-parade/ (confirm details with the organizer)
 URL:https://saugatuck.com/event/saugatuck-whootville-christmas-parade/
 TRANSP:TRANSPARENT
@@ -322,12 +322,12 @@ UID:2026-12-05-fennville-holiday-celebration-christmas-market-wi@gr-season
 DTSTAMP:20261023T120000Z
 DTSTART;VALUE=DATE:20261205
 DTEND;VALUE=DATE:20261206
-SUMMARY:Fennville Holiday Celebration  Christmas Market (with Santa  Rei
+SUMMARY:Fennville Holiday Celebration & Christmas Market (with Santa & Rei
  ndeer)
 LOCATION:Downtown Fennville\, 100 S Maple St\, Fennville\, Grand Rapids\, 
  MI
 DESCRIPTION:Santa Visit. Sat Dec 5 · Christmas Market 10 AM\; Holiday Cele
- bration\, live reindeer  Santa 11 AM–7 PM. Info: https://saugatuck.com/e
+ bration\, live reindeer & Santa 11 AM–7 PM. Info: https://saugatuck.com/e
  vent/fennville-holiday-celebration/ (confirm details with the organizer)
 URL:https://saugatuck.com/event/fennville-holiday-celebration/
 TRANSP:TRANSPARENT
@@ -341,7 +341,7 @@ DTEND;VALUE=DATE:20261213
 SUMMARY:Sensory-Friendly Santa Meet and Greet at Meijer Gardens
 LOCATION:Frederik Meijer Gardens\, 1000 E Beltline Ave NE\, Grand Rapids\,
   MI
-DESCRIPTION:Santa Visit. Sat Dec 5  Sat Dec 12 · 10 AM–12 PM · calmer San
+DESCRIPTION:Santa Visit. Sat Dec 5 & Sat Dec 12 · 10 AM–12 PM · calmer San
  ta visit designed for children with autism or sensory-processing disabili
  ties. Info: https://www.meijergardens.org/events/sensory-friendly-santa-m
  eet-and-greet/?occurrence=2026-12-05 (confirm details with the organizer)
@@ -358,7 +358,7 @@ DTEND;VALUE=DATE:20261219
 SUMMARY:A Dramatic Reading of Charles Dickens' A Christmas Carol at High T
  ea GR
 LOCATION:High Tea GR\, 1522 Wealthy St SE\, Grand Rapids\, MI
-DESCRIPTION:Holiday Tea. Sun Dec 6 (2–4 PM)  Fri Dec 18 (5:30–8 PM). Info
+DESCRIPTION:Holiday Tea. Sun Dec 6 (2–4 PM) & Fri Dec 18 (5:30–8 PM). Info
  : https://www.highteagr.com/events/a-dramatic-reading-of-charles-dickens-
  a-christmas-carol (confirm details with the organizer)
 URL:https://www.highteagr.com/events/a-dramatic-reading-of-charles-dickens
@@ -374,8 +374,8 @@ DTEND;VALUE=DATE:20261220
 SUMMARY:Santa Visits on the Lowell Showboat (incl. Nite of Cheer)
 LOCATION:Lowell Showboat\, 110 Riverwalk Plaza\, Lowell\, Grand Rapids\, M
  I
-DESCRIPTION:Santa Visit. Wed Dec 9  16 · 4:30–7 PM\; Fri Dec 11 Nite of C
- heer · Santa 4–7:30 PM\, cocoa  cookies 5:30–7:30 PM\; Sat Dec 12  19 ·
+DESCRIPTION:Santa Visit. Wed Dec 9 & 16 · 4:30–7 PM\; Fri Dec 11 Nite of C
+ heer · Santa 4–7:30 PM\, cocoa & cookies 5:30–7:30 PM\; Sat Dec 12 & 19 ·
   10 AM–1 PM · outdoor line. Info: https://www.discoverlowell.org/christma
  s-festivities/ (confirm details with the organizer)
 URL:https://www.discoverlowell.org/christmas-festivities/
@@ -389,7 +389,7 @@ DTEND;VALUE=DATE:20261221
 SUMMARY:Grand Rapids Ballet – The Nutcracker
 LOCATION:DeVos Performance Hall\, 303 Monroe Ave NW\, Grand Rapids\, Grand
   Rapids\, MI
-DESCRIPTION:Nutcracker. Dec 11–13  18–20 · Fri 7:30 PM\, Sat 2  7:30 PM\
+DESCRIPTION:Nutcracker. Dec 11–13 & 18–20 · Fri 7:30 PM\, Sat 2 & 7:30 PM\
  , Sun 2 PM. Info: https://grballet.com/grb_performance/the-nutcracker-202
  6/ (confirm details with the organizer)
 URL:https://grballet.com/grb_performance/the-nutcracker-2026/
@@ -433,7 +433,7 @@ SUMMARY:2027 Orchid Show at Meijer Gardens (Grand Valley Orchid Society)
 LOCATION:Frederik Meijer Gardens\, 1000 E Beltline Ave NE\, Grand Rapids\,
   MI
 DESCRIPTION:Winter Flower Show. Sat Jan 23 (sales 9 AM–5 PM\, display 12–5
-  PM)  Sun Jan 24 (sales  display 11 AM–5 PM). Info: https://www.meijerg
+  PM) & Sun Jan 24 (sales & display 11 AM–5 PM). Info: https://www.meijerg
  ardens.org/events/2027-orchid-show-presented-by-grand-valley-orchid-socie
  ty/ (confirm details with the organizer)
 URL:https://www.meijergardens.org/events/2027-orchid-show-presented-by-gra

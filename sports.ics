@@ -96,9 +96,9 @@ DTSTAMP:20261023T120000Z
 DTSTART;TZID=America/Detroit:20261229T153000
 DTEND;TZID=America/Detroit:20261229T183000
 SUMMARY:Great Lakes Invitational — Semifinals: Michigan Tech vs. Western M
- ichigan (3:30 PM)  Michigan State vs. Lindenwood (7:00 PM)
+ ichigan (3:30 PM) & Michigan State vs. Lindenwood (7:00 PM)
 LOCATION:Van Andel Arena\, Grand Rapids\, MI
-DESCRIPTION:Hockey (NCAA)\, 3:30 PM  7:00 PM. Tickets/info: https://www.v
+DESCRIPTION:Hockey (NCAA)\, 3:30 PM & 7:00 PM. Tickets/info: https://www.v
  anandelarena.com/events/2026/great-lakes-invitational (confirm details wi
  th the venue)
 URL:https://www.vanandelarena.com/events/2026/great-lakes-invitational
@@ -109,10 +109,10 @@ UID:2026-12-30-great-lakes-invitational-third-place-game-1e6jum@gr-concert
 DTSTAMP:20261023T120000Z
 DTSTART;TZID=America/Detroit:20261230T153000
 DTEND;TZID=America/Detroit:20261230T183000
-SUMMARY:Great Lakes Invitational — Third-Place Game (3:30 PM)  Championsh
+SUMMARY:Great Lakes Invitational — Third-Place Game (3:30 PM) & Championsh
  ip Game (7:00 PM)
 LOCATION:Van Andel Arena\, Grand Rapids\, MI
-DESCRIPTION:Hockey (NCAA)\, 3:30 PM  7:00 PM. Tickets/info: https://www.v
+DESCRIPTION:Hockey (NCAA)\, 3:30 PM & 7:00 PM. Tickets/info: https://www.v
  anandelarena.com/events/2026/great-lakes-invitational (confirm details wi
  th the venue)
 URL:https://www.vanandelarena.com/events/2026/great-lakes-invitational
