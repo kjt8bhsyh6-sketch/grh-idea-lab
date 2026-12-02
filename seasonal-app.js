@@ -272,19 +272,27 @@
     else if (!parsed.whenKey && qDriven.when) { setWhenUI(''); qDriven.when = false; }
   }
 
+  function setSegBtn(btn, val, mDef, dDef, prefix) {
+    if (!btn) return;
+    const m = btn.querySelector(".fbar-m"), d = btn.querySelector(".fbar-d");
+    if (m) m.textContent = val || mDef;
+    if (d) d.textContent = val || dDef;
+    btn.setAttribute("aria-label", val ? `${prefix}: ${val}` : prefix);
+    btn.classList.toggle("on", !!val);
+  }
   function updateToolbarLabels(shortDateLabel, moreCount) {
-    const wb = $('#p-when-btn'), wh = $('#p-where-btn'), tb = $('#p-type-btn'), pb = $('#p-price-btn');
-    if (wb) { wb.textContent = (shortDateLabel || 'When') + ' ▾'; wb.setAttribute('aria-label', shortDateLabel ? `When: ${shortDateLabel}` : 'When'); wb.classList.toggle('on', !!shortDateLabel); }
-    if (wh) { wh.textContent = (townState || 'Where') + ' ▾'; wh.setAttribute('aria-label', townState ? `Where: ${townState}` : 'Where'); wh.classList.toggle('on', !!townState); }
-    if (tb) {
-      const lbl = TYPE_LABEL[typeState] || '';
-      tb.textContent = (lbl || 'Type') + ' ▾'; tb.setAttribute('aria-label', lbl ? `Type: ${lbl}` : 'Type'); tb.classList.toggle('on', !!lbl);
+    setSegBtn($("#p-when-btn"), shortDateLabel, "When", "Any date", "When");
+    setSegBtn($("#p-where-btn"), townState, "Where", "All towns", "Where");
+    const lbl = TYPE_LABEL[typeState] || "";
+    setSegBtn($("#p-type-btn"), lbl, "Type", "All types", "Type");
+    const pl = priceState === "free" ? "Free" : (priceState === "under20" ? "Under $20" : (priceState === "unknown" ? "Unknown" : ""));
+    setSegBtn($("#p-price-btn"), pl, "Price", "Any price", "Price");
+    if (moreBtn) {
+      const c = moreBtn.querySelector(".fbar-more-cnt");
+      if (c) c.textContent = moreCount ? String(moreCount) : "";
+      moreBtn.setAttribute("aria-label", moreCount ? `More filters (${moreCount} active)` : "More filters");
+      moreBtn.classList.toggle("on", moreCount > 0);
     }
-    if (pb) {
-      const pl = priceState === 'free' ? 'Free' : (priceState === 'under20' ? 'Under $20' : (priceState === 'unknown' ? 'Unknown' : ''));
-      pb.textContent = (pl || 'Price') + ' ▾'; pb.setAttribute('aria-label', pl ? `Price: ${pl}` : 'Price'); pb.classList.toggle('on', !!priceState);
-    }
-    if (moreBtn) { moreBtn.textContent = moreCount ? `More (${moreCount})` : 'More filters'; moreBtn.setAttribute('aria-label', moreCount ? `More filters (${moreCount} active)` : 'More filters'); moreBtn.classList.toggle('on', moreCount > 0); }
   }
 
   function render(urlMode) {
@@ -318,6 +326,10 @@
 
     const matchWith = (pool, pred, allowFuzzy) => {
       const out = [];
+      if (!qToks.length) {
+        for (const e of pool) if (pred(e)) out.push({ e, sc: 1 });
+        return out;
+      }
       for (const e of pool) {
         if (!pred(e)) continue;
         const sc = S.scoreItem(idxEv(e), qToks, qNorm, SYNONYMS, allowFuzzy);
@@ -381,9 +393,16 @@
     scored.sort((a, b) => a.sc - b.sc || GRPane.anchorDate(a.e.sort, a.e.end || a.e.sort, windowStart, today).localeCompare(GRPane.anchorDate(b.e.sort, b.e.end || b.e.sort, windowStart, today)) || a.e.sort.localeCompare(b.e.sort) || a.e.name.localeCompare(b.e.name));
     const ordered = scored.map(x => x.e);
     const agenda = $('#agenda');
+    const dateOfEv = e => GRPane.anchorDate(e.sort, e.end || e.sort, windowStart, today);
     if (ordered.length) {
-      agenda.innerHTML = GRPane.groupDays(ordered, e => GRPane.anchorDate(e.sort, e.end || e.sort, windowStart, today), eventRow, today);
+      S.fillAgenda(agenda, ordered, dateOfEv, eventRow, today, {
+        hash: location.hash,
+        idOf: sid,
+        onDone: () => pane.afterRender(ordered.map(sid))
+      });
     } else {
+      S.cancelFill(agenda);
+      agenda.style.minHeight = '';
       const otherMatched = inR ? matchWith(live, structOk, true).map(x => x.e) : [];
       const near = inR ? S.nearestDates(today, activeRg[0], otherMatched, e => e.sort, e => e.end || e.sort) : [];
       const hasOtherFilters = !!(tw || tp || sub || pr || mine || nw || qToks.length);
@@ -539,6 +558,8 @@
 
   applyFromUrl();
   render(false);
+  S.warmInIdle(list, idxEv);
+  S.loadAfterPaint('bios.js', () => { list.forEach(e => { delete e._idx; }); });
   syncUrl(false);
   function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 2500); }
   const gcalFix = ev => { const a = ev.target.closest('a.gcal'); if (!a || !a.dataset.id) return; const e = byId(a.dataset.id); if (e) a.href = calLink(e, Marks.state(a.dataset.id)); };

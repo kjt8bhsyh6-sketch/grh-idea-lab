@@ -227,21 +227,29 @@
     else if (!parsed.whenKey && qDriven.when) { setWhenUI(''); qDriven.when = false; }
   }
 
+  function setSegBtn(btn, val, mDef, dDef, prefix) {
+    if (!btn) return;
+    const m = btn.querySelector(".fbar-m"), d = btn.querySelector(".fbar-d");
+    if (m) m.textContent = val || mDef;
+    if (d) d.textContent = val || dDef;
+    btn.setAttribute("aria-label", val ? `${prefix}: ${val}` : prefix);
+    btn.classList.toggle("on", !!val);
+  }
   function updateToolbarLabels(shortDateLabel, moreCount) {
-    const wb = $('#p-when-btn'), wh = $('#p-where-btn'), tb = $('#p-team-btn'), pb = $('#p-price-btn');
-    if (wb) { wb.textContent = (shortDateLabel || 'When') + ' ▾'; wb.setAttribute('aria-label', shortDateLabel ? `When: ${shortDateLabel}` : 'When'); wb.classList.toggle('on', !!shortDateLabel); }
-    if (wh) { wh.textContent = (townState || 'Where') + ' ▾'; wh.setAttribute('aria-label', townState ? `Where: ${townState}` : 'Where'); wh.classList.toggle('on', !!townState); }
-    if (tb) {
-      const lbl = teamState ? shortTeam(teamState) : (sportState || '');
-      tb.textContent = (lbl || 'Team or Sport') + ' ▾';
-      tb.setAttribute('aria-label', lbl ? `Team or Sport: ${teamState || sportState}` : 'Team or Sport');
-      tb.classList.toggle('on', !!(teamState || sportState));
+    setSegBtn($("#p-when-btn"), shortDateLabel, "When", "Any date", "When");
+    setSegBtn($("#p-where-btn"), townState, "Where", "All towns", "Where");
+    const lbl = teamState ? shortTeam(teamState) : (sportState || "");
+    setSegBtn($("#p-team-btn"), lbl, "Team", "All teams", "Team or Sport");
+    const tb = $("#p-team-btn");
+    if (tb) tb.setAttribute("aria-label", (teamState || sportState) ? `Team or Sport: ${teamState || sportState}` : "Team or Sport");
+    const pl = priceState === "free" ? "Free" : (priceState === "under20" ? "Under $20" : (priceState === "unknown" ? "Unknown" : ""));
+    setSegBtn($("#p-price-btn"), pl, "Price", "Any price", "Price");
+    if (moreBtn) {
+      const c = moreBtn.querySelector(".fbar-more-cnt");
+      if (c) c.textContent = moreCount ? String(moreCount) : "";
+      moreBtn.setAttribute("aria-label", moreCount ? `More filters (${moreCount} active)` : "More filters");
+      moreBtn.classList.toggle("on", moreCount > 0);
     }
-    if (pb) {
-      const pl = priceState === 'free' ? 'Free' : (priceState === 'under20' ? 'Under $20' : (priceState === 'unknown' ? 'Unknown' : ''));
-      pb.textContent = (pl || 'Price') + ' ▾'; pb.setAttribute('aria-label', pl ? `Price: ${pl}` : 'Price'); pb.classList.toggle('on', !!priceState);
-    }
-    if (moreBtn) { moreBtn.textContent = moreCount ? `More (${moreCount})` : 'More filters'; moreBtn.setAttribute('aria-label', moreCount ? `More filters (${moreCount} active)` : 'More filters'); moreBtn.classList.toggle('on', moreCount > 0); }
   }
 
   function render(urlMode) {
@@ -273,6 +281,10 @@
 
     const matchGames = (pool, pred, allowFuzzy) => {
       const out = [];
+      if (!qToks.length) {
+        for (const g of pool) if (pred(g)) out.push({ g, sc: 1 });
+        return out;
+      }
       for (const g of pool) {
         if (!pred(g)) continue;
         const sc = S.scoreItem(idxGame(g), qToks, qNorm, SYNONYMS, allowFuzzy);
@@ -283,6 +295,10 @@
     };
     const matchNotes = allowFuzzy => {
       const out = [];
+      if (!qToks.length) {
+        for (const n of SEASON_NOTES) if (noteOk(n)) out.push(n);
+        return out;
+      }
       for (const n of SEASON_NOTES) {
         if (!noteOk(n)) continue;
         const sc = S.scoreItem(idxNote(n), qToks, qNorm, SYNONYMS, allowFuzzy);
@@ -291,7 +307,10 @@
       return out;
     };
 
-    const all = inR ? games.filter(g => g.date >= activeRg[0] && g.date <= activeRg[1]) : games.filter(g => WEEKS.ofDate(g.date) === wk);
+    const gThis = games.filter(g => WEEKS.ofDate(g.date) === 'this');
+    const gNext = games.filter(g => WEEKS.ofDate(g.date) === 'next');
+    const gLater = games.filter(g => WEEKS.ofDate(g.date) === 'later');
+    const all = inR ? games.filter(g => g.date >= activeRg[0] && g.date <= activeRg[1]) : (wk === 'this' ? gThis : wk === 'next' ? gNext : gLater);
     let scored = matchGames(all, gameOk, false), notes = matchNotes(false), usedFuzzy = false;
     if (!scored.length && (!notes.length || inR || wk !== 'later') && qToks.length) {
       scored = matchGames(all, gameOk, true);
@@ -301,9 +320,9 @@
     const list = scored.map(x => x.g);
     const showNotes = !inR && wk === 'later' ? notes : [];
     const counts = {
-      this: matchGames(games.filter(g => WEEKS.ofDate(g.date) === 'this'), gameOk, usedFuzzy).length,
-      next: matchGames(games.filter(g => WEEKS.ofDate(g.date) === 'next'), gameOk, usedFuzzy).length,
-      later: matchGames(games.filter(g => WEEKS.ofDate(g.date) === 'later'), gameOk, usedFuzzy).length + notes.length
+      this: matchGames(gThis, gameOk, usedFuzzy).length,
+      next: matchGames(gNext, gameOk, usedFuzzy).length,
+      later: matchGames(gLater, gameOk, usedFuzzy).length + notes.length
     };
 
     if (!booted) {
@@ -344,9 +363,31 @@
     } else { note.hidden = true; note.textContent = ''; }
 
     const windowStart = inR ? activeRg[0] : WEEKS.ranges[wk][0];
-    let html = list.length ? GRPane.groupDays(list, g => GRPane.anchorDate(g.date, g.date, windowStart, today), gameRow, today) : '';
-    if (showNotes.length) html += `<section class="day" role="group" aria-labelledby="day-off"><h3 class="day-h" id="day-off">Off-season</h3>${showNotes.map(noteRow).join('')}</section>`;
-    if (!html) {
+    const agenda = $('#agenda');
+    const dateOfGame = g => GRPane.anchorDate(g.date, g.date, windowStart, today);
+    const ids = list.map(gid).concat(showNotes.map(noteId));
+    if (list.length || showNotes.length) {
+      const notesHtml = showNotes.length ? `<section class="day" role="group" aria-labelledby="day-off"><h3 class="day-h" id="day-off">Off-season</h3>${showNotes.map(noteRow).join('')}</section>` : '';
+      if (list.length) {
+        S.fillAgenda(agenda, list, dateOfGame, gameRow, today, {
+          hash: location.hash,
+          idOf: gid,
+          onDone: () => {
+            if (notesHtml) agenda.insertAdjacentHTML('beforeend', notesHtml);
+            pane.afterRender(ids);
+          }
+        });
+        // If the first chunk already finished synchronously (short list), append notes now.
+        if (!agenda._grFill && notesHtml && !agenda.innerHTML.includes('id="day-off"')) agenda.insertAdjacentHTML('beforeend', notesHtml);
+      } else {
+        S.cancelFill(agenda);
+        agenda.style.minHeight = '';
+        agenda.innerHTML = notesHtml;
+      }
+    } else {
+      S.cancelFill(agenda);
+      agenda.style.minHeight = '';
+      let html = '';
       const otherMatched = inR ? matchGames(games, gameOk, true).map(x => x.g) : [];
       const near = inR ? S.nearestDates(today, activeRg[0], otherMatched, g => g.date, g => g.date) : [];
       const hasOtherFilters = !!(tw || tm || sp || pr || mine || nw || qToks.length);
@@ -369,10 +410,10 @@
       html += `<div class="empty-actions" role="group" aria-label="Recovery actions">` +
         (hasFilter ? `<button type="button" class="popbtn" data-reset="1">Clear filters</button>` : '') +
         sugs.map(s => `<button type="button" class="popbtn" data-try="${h(s)}">Try: ${h(s)}</button>`).join('') + `</div>`;
+      agenda.innerHTML = html;
     }
-    $('#agenda').innerHTML = html;
     pane.setCounts(counts);
-    pane.afterRender(list.map(gid).concat(showNotes.map(noteId)));
+    pane.afterRender(ids);
     if (urlMode === 'push') syncUrl(true);
     else if (urlMode === 'replace') syncUrl(false);
   }
@@ -510,6 +551,8 @@
 
   applyFromUrl();
   render(false);
+  S.warmInIdle(games, idxGame);
+  S.loadAfterPaint('sports-bios.js', () => { games.forEach(g => { delete g._idx; }); });
   syncUrl(false);
 
   function toast(m) { const e = $('#toast'); e.textContent = m; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => e.hidden = true, 2500); }
@@ -540,14 +583,13 @@
   $('#sub-google').href = 'https://calendar.google.com/calendar/render?cid=' + encodeURIComponent(feed.replace(/^https?:/, 'webcal:'));
   $('#sub-url').textContent = feed;
 
-  // ---- schema.org Event JSON-LD (helps Google show these as events) ----
-  const ld = games.map(g => ({
+  // ---- schema.org Event JSON-LD after first paint ----
+  S.injectJsonLd(() => games.map(g => ({
     '@context': 'https://schema.org', '@type': 'SportsEvent', name: g.ev.artist, startDate: GRICS.startISO(g.ev),
     eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     homeTeam: { '@type': 'SportsTeam', name: g.team }, awayTeam: { '@type': 'SportsTeam', name: g.opponent },
     location: { '@type': 'Place', name: g.venue, address: { '@type': 'PostalAddress', addressLocality: S.townOf(g.venue, VMAP) !== S.TOWN_UNKNOWN ? S.townOf(g.venue, VMAP) : 'Grand Rapids', addressRegion: 'MI', addressCountry: 'US' } },
     url: g.link, ...GRICS.eventLd(g.ev, BIO[g.team] && BIO[g.team].text)
-  }));
-  const s = document.createElement('script'); s.type = 'application/ld+json'; s.textContent = JSON.stringify(ld); document.head.appendChild(s);
+  })));
 
 })();

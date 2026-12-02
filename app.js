@@ -318,28 +318,36 @@
     else if (!parsed.whenKey && qDriven.when) { setWhenUI(''); qDriven.when = false; }
   }
 
+  const CAT_SVG = {
+    All: '<svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+    Music: '<svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+    Comedy: '<svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>',
+    'Classical & Choral': '<svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19V6l11-3v13"/><path d="M9 10l11-3"/><circle cx="6" cy="19" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
+    'Theater & Arts': '<svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h10v6a5 5 0 0 1-10 0V5z"/><path d="M14 9h6v5a5 5 0 0 1-8.5 3.5"/><path d="M7.5 11.5s1 1 2 0"/></svg>',
+    Family: '<svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20v-1a5 5 0 0 1 10 0v1"/><path d="M14 20v-1a3.5 3.5 0 0 1 7 0v1"/></svg>',
+    'Arena & Sports': '<svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="8" rx="9" ry="4"/><path d="M3 8v8c0 2.2 4 4 9 4s9-1.8 9-4V8"/><path d="M8 12v7M16 12v7"/></svg>',
+    'Food & Drink': '<svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8a3 3 0 0 0 6 0V3"/><line x1="10" y1="3" x2="10" y2="21"/><path d="M18 3v18"/></svg>',
+    Outdoors: '<svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l6 9h-4l4 6H6l4-6H6l6-9z"/><line x1="12" y1="18" x2="12" y2="21"/></svg>',
+    Community: '<svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6"/><path d="M5 10v9M10 10v9M14 10v9M19 10v9M3 19h18"/></svg>'
+  };
+  function setSegBtn(btn, val, mDef, dDef, prefix) {
+    if (!btn) return;
+    const m = btn.querySelector(".fbar-m"), d = btn.querySelector(".fbar-d");
+    if (m) m.textContent = val || mDef;
+    if (d) d.textContent = val || dDef;
+    btn.setAttribute("aria-label", val ? `${prefix}: ${val}` : prefix);
+    btn.classList.toggle("on", !!val);
+  }
   function updateToolbarLabels(shortDateLabel, moreCount) {
-    const wb = $('#p-when-btn'), wh = $('#p-where-btn'), pb = $('#p-price-btn');
-    if (wb) {
-      wb.textContent = (shortDateLabel || 'When') + ' ▾';
-      wb.setAttribute('aria-label', shortDateLabel ? `When: ${shortDateLabel}` : 'When');
-      wb.classList.toggle('on', !!shortDateLabel);
-    }
-    if (wh) {
-      wh.textContent = (townState || 'Where') + ' ▾';
-      wh.setAttribute('aria-label', townState ? `Where: ${townState}` : 'Where');
-      wh.classList.toggle('on', !!townState);
-    }
-    if (pb) {
-      const pl = priceState === 'free' ? 'Free' : (priceState === 'under20' ? 'Under $20' : (priceState === 'unknown' ? 'Unknown' : ''));
-      pb.textContent = (pl || 'Price') + ' ▾';
-      pb.setAttribute('aria-label', pl ? `Price: ${pl}` : 'Price');
-      pb.classList.toggle('on', !!priceState);
-    }
+    setSegBtn($("#p-when-btn"), shortDateLabel, "When", "Any date", "When");
+    setSegBtn($("#p-where-btn"), townState, "Where", "All towns", "Where");
+    const pl = priceState === "free" ? "Free" : (priceState === "under20" ? "Under $20" : (priceState === "unknown" ? "Unknown" : ""));
+    setSegBtn($("#p-price-btn"), pl, "Price", "Any price", "Price");
     if (moreBtn) {
-      moreBtn.textContent = moreCount ? `More (${moreCount})` : 'More filters';
-      moreBtn.setAttribute('aria-label', moreCount ? `More filters (${moreCount} active)` : 'More filters');
-      moreBtn.classList.toggle('on', moreCount > 0);
+      const c = moreBtn.querySelector(".fbar-more-cnt");
+      if (c) c.textContent = moreCount ? String(moreCount) : "";
+      moreBtn.setAttribute("aria-label", moreCount ? `More filters (${moreCount} active)` : "More filters");
+      moreBtn.classList.toggle("on", moreCount > 0);
     }
   }
 
@@ -354,12 +362,13 @@
     const sorted = [...tally.entries()]
       .filter(([cat, n]) => n > 0 || cat === activeCat)
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    const allN = catBaseList.filter(c => categoryOf(c.genre) !== 'Community').length;
     catWrap.innerHTML =
-      `<button type="button" class="${!activeCat ? 'on' : ''}" data-cat="" aria-pressed="${!activeCat}" aria-label="All ${catBaseList.filter(c => categoryOf(c.genre) !== 'Community').length}, excluding Community">All ${catBaseList.filter(c => categoryOf(c.genre) !== 'Community').length}</button>` +
+      `<button type="button" class="${!activeCat ? 'on' : ''}" data-cat="" aria-pressed="${!activeCat}" aria-label="All ${allN}, excluding Community">${CAT_SVG.All}<span class="cat-lbl">All</span><span class="cat-n">${allN}</span></button>` +
       sorted.map(([cat, n]) => {
         const on = activeCat === cat;
-        const icon = CAT_ICON[cat] || '🎵';
-        return `<button type="button" class="${on ? 'on' : ''}" data-cat="${h(cat)}" aria-pressed="${on}">${icon} ${h(cat)} ${n}</button>`;
+        const icon = CAT_SVG[cat] || CAT_SVG.Music;
+        return `<button type="button" class="${on ? 'on' : ''}" data-cat="${h(cat)}" aria-pressed="${on}">${icon}<span class="cat-lbl">${h(cat)}</span><span class="cat-n">${n}</span></button>`;
       }).join('');
   }
 
@@ -427,6 +436,10 @@
 
     const matchWith = (pool, pred, allowFuzzy) => {
       const out = [];
+      if (!qToks.length) {
+        for (const c of pool) if (pred(c)) out.push({ c, sc: 1 });
+        return out;
+      }
       for (const c of pool) {
         if (!pred(c)) continue;
         const sc = scoreShow(c, qToks, qNorm, allowFuzzy);
@@ -437,7 +450,8 @@
     };
 
     const upcoming = w => shows.filter(c => c.week === w && endOf(c) >= today);
-    const all = inR ? shows.filter(c => c.date <= activeRg[1] && endOf(c) >= activeRg[0]) : upcoming(wk);
+    const upThis = upcoming('this'), upNext = upcoming('next'), upLater = upcoming('later');
+    const all = inR ? shows.filter(c => c.date <= activeRg[1] && endOf(c) >= activeRg[0]) : (wk === 'this' ? upThis : wk === 'next' ? upNext : upLater);
     let scored = matchWith(all, structOk, false);
     let usedFuzzy = false;
     if (!scored.length && qToks.length) {
@@ -447,9 +461,9 @@
     const list = scored.map(x => x.c);
     const catBase = matchWith(all, nonCatOk, usedFuzzy).map(x => x.c);
     const counts = {
-      this: matchWith(upcoming('this'), structOk, usedFuzzy).length,
-      next: matchWith(upcoming('next'), structOk, usedFuzzy).length,
-      later: matchWith(upcoming('later'), structOk, usedFuzzy).length
+      this: matchWith(upThis, structOk, usedFuzzy).length,
+      next: matchWith(upNext, structOk, usedFuzzy).length,
+      later: matchWith(upLater, structOk, usedFuzzy).length
     };
 
     if (!booted) {
@@ -504,20 +518,30 @@
 
     const windowStart = inR ? activeRg[0] : WEEKS.ranges[wk][0];
     const agenda = $('#agenda');
+    const dateOfShow = c => GRPane.anchorDate(c.date, endOf(c), windowStart, today);
+    const ids = list.map(cid);
     if (list.length) {
       const tiers = [...new Set(scored.map(x => x.sc))];
       if (tiers.length <= 1) {
-        agenda.innerHTML = GRPane.groupDays(list, c => GRPane.anchorDate(c.date, endOf(c), windowStart, today), concertRow, today);
+        S.fillAgenda(agenda, list, dateOfShow, concertRow, today, {
+          hash: location.hash,
+          idOf: cid,
+          onDone: () => pane.afterRender(ids)
+        });
       } else {
+        S.cancelFill(agenda);
+        agenda.style.minHeight = '';
         agenda.innerHTML = tiers.map(tr => {
           const chunk = scored.filter(x => x.sc === tr).map(x => x.c);
-          return GRPane.groupDays(chunk, c => GRPane.anchorDate(c.date, endOf(c), windowStart, today), concertRow, today);
+          return GRPane.groupDays(chunk, dateOfShow, concertRow, today);
         }).join('');
       }
       if (!inR && wk === 'this' && list.length === all.length && all.length < 3 && !hasFilter) {
         agenda.insertAdjacentHTML('beforeend', '<p class="few">Few shows found this week.</p>');
       }
     } else {
+      S.cancelFill(agenda);
+      agenda.style.minHeight = '';
       const upcomingPool = shows.filter(c => endOf(c) >= today);
       const otherMatched = inR ? matchWith(upcomingPool, structOk, true).map(x => x.c) : [];
       const near = inR ? nearestDates(activeRg[0], otherMatched) : [];
@@ -547,7 +571,7 @@
     }
 
     pane.setCounts(counts);
-    pane.afterRender(list.map(cid));
+    pane.afterRender(ids);
     if (urlMode === 'push') syncUrl(true);
     else if (urlMode === 'replace') syncUrl(false);
   }
@@ -698,6 +722,8 @@
   applyFromUrl();
   render(false);
   syncUrl(false);
+  S.warmInIdle(shows, idx);
+  S.loadAfterPaint('bios.js', () => shows.forEach(c => { delete c._idx; }));
 
   // ---- buttons (event delegation) ----
   const byId = id => shows.find(c => cid(c) === id);
@@ -730,15 +756,14 @@
   $('#sub-google').href = 'https://calendar.google.com/calendar/render?cid=' + encodeURIComponent(feed.replace(/^https?:/, 'webcal:'));
   $('#sub-url').textContent = feed;
 
-  // ---- schema.org Event JSON-LD (helps Google show these as events) ----
-  const ld = shows.filter(c => ago(c.date) <= 0).map(c => ({
+  // ---- schema.org Event JSON-LD after first paint (same content, just not on the first turn) ----
+  S.injectJsonLd(() => shows.filter(c => ago(c.date) <= 0).map(c => ({
     '@context': 'https://schema.org', '@type': /^(Theater|Comedy|Musical|Live Show|Family Show)$/.test(c.genre) ? 'Event' : 'MusicEvent', name: c.artist, startDate: GRICS.startISO(c),
     eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     location: { '@type': 'Place', name: c.venue, address: { '@type': 'PostalAddress', ...(VMAP[c.venue] ? { streetAddress: typeof VMAP[c.venue] === 'string' ? VMAP[c.venue] : VMAP[c.venue].address } : {}), addressLocality: townOf(c.venue) !== TOWN_UNKNOWN ? townOf(c.venue) : 'Grand Rapids', addressRegion: 'MI', addressCountry: 'US' } },
     performer: { '@type': 'PerformingGroup', name: c.artist }, url: c.link,
     ...GRICS.eventLd(c, BIO[c.artist] && BIO[c.artist].text)
-  }));
-  const s = document.createElement('script'); s.type = 'application/ld+json'; s.textContent = JSON.stringify(ld); document.head.appendChild(s);
+  })));
 
   // ---- optional: Submit-an-event form + giscus comments (hidden until set in config.js) ----
   if (C.SUBMIT_FORM_URL) { $('#submit').hidden = false; $('#submit-link').href = C.SUBMIT_FORM_URL; }

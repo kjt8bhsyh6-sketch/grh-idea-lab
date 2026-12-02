@@ -24,11 +24,12 @@
     const dt = new Date(d + 'T12:00');
     return dt.toLocaleDateString('en-US', { weekday: 'short' }) + ' ' + dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   }
+  let dayLabSeq = 0;
   function groupDays(items, dateOf, renderItem, today) {
-    let html = '', last = '', buf = '', label = '', n = 0;
+    let html = '', last = '', buf = '', label = '';
     const flush = () => {
       if (!buf) return;
-      const id = 'daylab-' + (++n);
+      const id = 'daylab-' + (++dayLabSeq);
       html += `<section class="day" role="group" aria-labelledby="${id}"><h3 class="day-h" id="${id}">${escape(label)}</h3>${buf}</section>`;
     };
     items.forEach(item => {
@@ -63,7 +64,7 @@
   }
   function rowHTML(id, timeHTML, titleHTML, previewHTML, extra) {
     const mark = (window.Marks && Marks.cardClass(id)) || '';
-    return `<button type="button" class="agenda-row${extra || ''}${mark}" id="${escape(id)}" role="option" aria-selected="false" tabindex="-1">${timeHTML}<span class="row-body"><span class="row-title">${titleHTML}</span><span class="row-preview">${previewHTML}</span></span></button>`;
+    return `<button type="button" class="agenda-row${extra || ''}${mark}" id="${escape(id)}" tabindex="-1">${timeHTML}<span class="row-body"><span class="row-title">${titleHTML}</span><span class="row-preview">${previewHTML}</span></span></button>`;
   }
   function srcLine(u) {
     if (!u || !/^https?:\/\//i.test(String(u))) return '';
@@ -138,7 +139,7 @@
     function markRows() {
       agenda.querySelectorAll('.agenda-row').forEach(r => {
         const on = r.id === selected;
-        r.setAttribute('aria-selected', on ? 'true' : 'false');
+        r.classList.toggle('is-selected', on);
         r.tabIndex = on ? 0 : -1;
       });
     }
