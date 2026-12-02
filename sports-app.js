@@ -150,7 +150,7 @@
   }
 
   const qEl = $('#f-q'), mineEl = $('#f-mine'), newEl = $('#f-new');
-  const whenWrap = $('#f-when'), activeWrap = $('#f-active'), moreBtn = $('#f-more-btn');
+  const whenWrap = $('#f-when'), catWrap = $('#f-cat'), activeWrap = $('#f-active'), moreBtn = $('#f-more-btn');
   const chrome = S.bindChrome({
     popPairs: [
       { btn: $('#p-when-btn'), pop: $('#p-when') },
@@ -252,6 +252,42 @@
     }
   }
 
+  const ico = d => `<svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const CAT_SVG = {
+    All: ico('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'),
+    Hockey: ico('<path d="M6 20l8.5-12.5 2.2 1.5-7.2 13c-.7 1.2-2.4 1.3-3.1.1C5.9 21.5 5.7 20.6 6 20z"/><circle cx="16.5" cy="6.5" r="2.2"/>'),
+    Basketball: ico('<circle cx="12" cy="12" r="9"/><path d="M12 3c-3 4-3 14 0 18M3 12h18"/><path d="M5.2 7.2c3.6 2 9.8 2 13.6 0M5.2 16.8c3.6-2 9.8-2 13.6 0"/>'),
+    Volleyball: ico('<circle cx="12" cy="12" r="9"/><path d="M4 9.5c4.5 1.2 8.2-2.2 13.5-5.5M8.2 20.4c1.8-4.2 7.6-6.4 12.3-5.2M7 3.6c1.2 5 3.4 9.2 8.6 14"/>'),
+    Baseball: ico('<circle cx="12" cy="12" r="9"/><path d="M7.2 5.8c2.2 3.2 2.2 9.2 0 12.4M16.8 5.8c-2.2 3.2-2.2 9.2 0 12.4"/>'),
+    Soccer: ico('<circle cx="12" cy="12" r="9"/><path d="M12 8l3 2.2-1.15 3.5h-3.7L9 10.2 12 8z"/><path d="M12 8V3M14.85 13.7l4.2 1.5M9.15 13.7 5 15.2M15.05 10.2 19.2 7M8.95 10.2 4.8 7"/>'),
+    'Indoor Soccer': ico('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M3 12h5M16 12h5M12 5v4M12 15v4"/>'),
+    'Auto Racing': ico('<path d="M6 20V5"/><path d="M6 5h11l-2.2 3.2L17 11.5H6"/><path d="M9.2 5v6.5M13.4 5v6.5"/>'),
+    'College Athletics': ico('<path d="M3 10l9-5 9 5-9 5-9-5z"/><path d="M21 10v6"/><path d="M7 12.2v3.6c2.6 1.6 7.4 1.6 10 0v-3.6"/>')
+  };
+  const CAT_LABEL = { 'College Athletics': 'College' };
+  function renderCategoryBar(baseItems, activeSport) {
+    if (!catWrap) return;
+    const tally = new Map();
+    baseItems.forEach(item => {
+      const k = baseSport(sport(item.team));
+      tally.set(k, (tally.get(k) || 0) + 1);
+    });
+    if (activeSport && !tally.has(activeSport)) tally.set(activeSport, 0);
+    const sorted = [...tally.entries()]
+      .filter(([cat, n]) => n > 0 || cat === activeSport)
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    const allN = baseItems.length;
+    const lbl = k => CAT_LABEL[k] || k;
+    catWrap.innerHTML =
+      `<button type="button" class="${!activeSport ? 'on' : ''}" data-sport="" aria-pressed="${!activeSport}" aria-label="All ${allN}">${CAT_SVG.All}<span class="cat-lbl">All</span><span class="cat-n">${allN}</span></button>` +
+      sorted.map(([cat, n]) => {
+        const on = activeSport === cat;
+        const icon = CAT_SVG[cat] || CAT_SVG.All;
+        const name = lbl(cat);
+        return `<button type="button" class="${on ? 'on' : ''}" data-sport="${h(cat)}" aria-pressed="${on}" aria-label="${h(name)} ${n}">${icon}<span class="cat-lbl">${h(name)}</span><span class="cat-n">${n}</span></button>`;
+      }).join('');
+  }
+
   function render(urlMode) {
     const rawQ = qEl ? qEl.value.trim() : '';
     const parsed = S.parseQuery(rawQ, parseOpts);
@@ -334,6 +370,16 @@
     }
 
     updateToolbarLabels(shortDateLabel, [mine, nw ? '1' : ''].filter(Boolean).length);
+    const sportBase = matchGames(all, g => townOk(g.venue) && (!tm || g.team === tm) && priceOk(g) && Marks.match(gid(g), mine) && (!nw || isNew(g)), usedFuzzy).map(x => x.g);
+    const noteBase = [];
+    if (!inR && wk === 'later') {
+      const noteNonSportOk = n => townOk(n.venue) && (!tm || n.team === tm) && S.priceMatch(S.priceInfo(n, n.text), pr) && !mine && (!nw || isNew(n));
+      for (const n of SEASON_NOTES) {
+        if (!noteNonSportOk(n)) continue;
+        if (!qToks.length || S.scoreItem(idxNote(n), qToks, qNorm, SYNONYMS, usedFuzzy)) noteBase.push(n);
+      }
+    }
+    renderCategoryBar(sportBase.concat(noteBase), sp);
     const tags = [];
     if (whenState) tags.push({ key: 'when', label: S.shortcutRange(today, whenState).label });
     else if (customRg || typedRg) tags.push({ key: 'date', label: activeLabel });
@@ -478,6 +524,15 @@
       qDriven.sport = false;
       if (!next && qEl && lastParsed.matched.sport) qEl.value = S.removePhrase(qEl.value, lastParsed.matched.sport);
       setTeamUI(''); setSportUI(next); chrome.closePopovers(true); render('push');
+    });
+  }
+  if (catWrap) {
+    catWrap.addEventListener('click', ev => {
+      const b = ev.target.closest('button[data-sport]'); if (!b) return;
+      const next = sportState === b.dataset.sport ? '' : b.dataset.sport;
+      qDriven.sport = false;
+      if (!next && qEl && lastParsed.matched.sport) qEl.value = S.removePhrase(qEl.value, lastParsed.matched.sport);
+      setTeamUI(''); setSportUI(next); render('push');
     });
   }
   if (teamListEl) {
