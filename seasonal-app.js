@@ -80,18 +80,22 @@
     { key: 'holiday', label: 'Holiday' },
     { key: 'market', label: 'Market' },
     { key: 'lights', label: 'Lights' },
-    { key: 'family', label: 'Family' }
+    { key: 'festivals', label: 'Festivals' },
+    { key: 'family', label: 'Family' },
+    { key: 'ice', label: 'Ice' }
   ];
-  const TYPE_LABEL = { holiday: 'Holiday', market: 'Market', lights: 'Lights', family: 'Family' };
+  const TYPE_LABEL = { holiday: 'Holiday', market: 'Market', lights: 'Lights', festivals: 'Festivals', family: 'Family', ice: 'Ice' };
   function typeBucketsOf(e) {
     if (e._tb) return e._tb;
     const tx = [e.type, e.name].filter(Boolean).join(' ');
     const famTx = [e.type, e.name, e.ages, e.when].filter(Boolean).join(' ');
     const out = [];
-    if (/holiday|christmas|xmas|santa|tree|parade|tea|exhibit|new\s*year|thanksgiving|concert/i.test(tx) || e.sec === 'christmas') out.push('holiday');
+    if (/holiday|christmas|xmas|santa|tree|parade|tea|exhibit|nutcracker|new\s*year|thanksgiving|concert/i.test(tx) || e.sec === 'christmas') out.push('holiday');
     if (/market|christkindl|craft|vendor/i.test(tx)) out.push('market');
     if (/light|enlighten|lantern/i.test(tx)) out.push('lights');
+    if (/festival|\bfair\b|fireworks/i.test(tx)) out.push('festivals');
     if (/family|kids?|santa|craft|parade|story|all[\s-]?ages/i.test(famTx)) out.push('family');
+    if (/ice\s*rink|open\s*skate|\bskate/i.test(tx)) out.push('ice');
     return (e._tb = out);
   }
 
@@ -131,13 +135,17 @@
     market: ['market', 'holiday market', 'christmas market'], markets: ['market', 'holiday market', 'christmas market'], christkindl: ['market', 'holiday market'], shopping: ['market', 'holiday market'], vendor: ['market'], craft: ['market', 'family', 'craft'], crafts: ['market', 'family', 'craft'],
     lights: ['lights', 'holiday lights', 'enlighten'], light: ['lights', 'holiday lights'], lighting: ['lights', 'holiday lights'], enlighten: ['lights', 'holiday lights'], lantern: ['lights'],
     family: ['family', 'holiday family', 'santa', 'all ages'], kids: ['family', 'santa', 'all ages'], kid: ['family', 'santa', 'all ages'], children: ['family', 'santa', 'all ages'],
+    festival: ['festivals', 'festival', 'fair'], festivals: ['festivals', 'festival', 'fair'], fair: ['festivals', 'fair'], fireworks: ['festivals', 'fireworks'],
+    ice: ['ice', 'ice rink', 'skate'], skate: ['ice', 'ice rink', 'open skate'], skating: ['ice', 'ice rink', 'open skate'], rink: ['ice', 'ice rink'],
     ghost: ['ghost tour', 'halloween'], ghosts: ['ghost tour', 'halloween'], haunted: ['ghost tour', 'halloween'], spooky: ['ghost tour', 'halloween'], halloween: ['ghost tour', 'halloween']
   };
   const TYPE_PATTERNS = [
     { key: 'type', val: 'market', re: /\b(?:markets?|christkindl)\b/i },
     { key: 'type', val: 'lights', re: /\b(?:lights?|lighting)\b/i },
     { key: 'type', val: 'family', re: /\bfamily\b/i },
-    { key: 'type', val: 'holiday', re: /\bholidays?\b/i }
+    { key: 'type', val: 'holiday', re: /\bholidays?\b/i },
+    { key: 'type', val: 'festivals', re: /\b(?:festivals?|fairs?|fireworks)\b/i },
+    { key: 'type', val: 'ice', re: /\b(?:ice\s*rink|open\s*skate|skating)\b/i }
   ];
 
   function idxEv(e) {
@@ -187,7 +195,7 @@
   }
 
   const qEl = $('#f-q'), mineEl = $('#f-mine'), newEl = $('#f-new');
-  const whenWrap = $('#f-when'), activeWrap = $('#f-active'), moreBtn = $('#f-more-btn');
+  const whenWrap = $('#f-when'), catWrap = $('#f-cat'), activeWrap = $('#f-active'), moreBtn = $('#f-more-btn');
   const chrome = S.bindChrome({
     popPairs: [
       { btn: $('#p-when-btn'), pop: $('#p-when') },
@@ -295,6 +303,31 @@
     }
   }
 
+  const ico = d => `<svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const CAT_SVG = {
+    All: ico('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'),
+    holiday: ico('<path d="M12 3l6 7h-3.2l4 5.2H5.2l4-5.2H6l6-7z"/><path d="M12 15.2V21M9 21h6"/>'),
+    market: ico('<path d="M4 9l2-5h12l2 5"/><path d="M4 9h16v11H4z"/><path d="M10 20v-6h4v6"/>'),
+    lights: ico('<path d="M12 3v3M12 18v3M3 12h3M18 12h3M6.2 6.2l2 2M15.8 15.8l2 2M17.8 6.2l-2 2M8.2 15.8l-2 2"/><circle cx="12" cy="12" r="3"/>'),
+    festivals: ico('<path d="M5 4v17"/><path d="M5 5h9l-2.2 3 2.2 3H5"/><path d="M14 10h6l-1.5 2.4 1.5 2.4h-6"/>'),
+    family: ico('<circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20v-1a5 5 0 0 1 10 0v1"/><path d="M14 20v-1a3.5 3.5 0 0 1 7 0v1"/>'),
+    ice: ico('<path d="M6 13h10l1.2-6H10.5L6 13z"/><path d="M8 13v3h9.5"/><path d="M7 19h13M9.2 16v3M15.5 16v3"/>')
+  };
+  function renderCategoryBar(baseList, activeType) {
+    if (!catWrap) return;
+    const rows = TYPE_BUCKETS.map(tb => ({ ...tb, n: baseList.filter(e => typeBucketsOf(e).includes(tb.key)).length }))
+      .filter(tb => tb.n > 0 || tb.key === activeType)
+      .sort((a, b) => b.n - a.n || a.label.localeCompare(b.label));
+    const allN = baseList.length;
+    catWrap.innerHTML =
+      `<button type="button" class="${!activeType ? 'on' : ''}" data-type="" aria-pressed="${!activeType}" aria-label="All ${allN}">${CAT_SVG.All}<span class="cat-lbl">All</span><span class="cat-n">${allN}</span></button>` +
+      rows.map(tb => {
+        const on = activeType === tb.key;
+        const icon = CAT_SVG[tb.key] || CAT_SVG.All;
+        return `<button type="button" class="${on ? 'on' : ''}" data-type="${h(tb.key)}" aria-pressed="${on}" aria-label="${h(tb.label)} ${tb.n}">${icon}<span class="cat-lbl">${h(tb.label)}</span><span class="cat-n">${tb.n}</span></button>`;
+      }).join('');
+  }
+
   function render(urlMode) {
     const rawQ = qEl ? qEl.value.trim() : '';
     const parsed = S.parseQuery(rawQ, parseOpts);
@@ -362,6 +395,7 @@
 
     updateToolbarLabels(shortDateLabel, [sub, mine, nw ? '1' : ''].filter(Boolean).length);
     renderTypeOptions(typeBase, tp);
+    renderCategoryBar(typeBase, tp);
     const tags = [];
     if (whenState) tags.push({ key: 'when', label: S.shortcutRange(today, whenState).label });
     else if (customRg || typedRg) tags.push({ key: 'date', label: activeLabel });
@@ -492,6 +526,15 @@
       qDriven.type = false;
       if (!next && qEl && lastParsed.matched.type) qEl.value = S.removePhrase(qEl.value, lastParsed.matched.type);
       typeState = next; chrome.closePopovers(true); render('push');
+    });
+  }
+  if (catWrap) {
+    catWrap.addEventListener('click', ev => {
+      const b = ev.target.closest('button[data-type]'); if (!b) return;
+      const next = typeState === b.dataset.type ? '' : b.dataset.type;
+      qDriven.type = false;
+      if (!next && qEl && lastParsed.matched.type) qEl.value = S.removePhrase(qEl.value, lastParsed.matched.type);
+      typeState = next; render('push');
     });
   }
   if (priceListEl) {
