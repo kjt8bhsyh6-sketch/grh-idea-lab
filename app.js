@@ -51,14 +51,13 @@
   const ageInfo = c => S.ageInfo(c, c.artist);
 
   // Categories with emoji icons (Community excludes "Talk" so Film & Talk keeps its current category).
-  const CAT_ORDER = ['Music', 'Comedy', 'Classical & Choral', 'Theater & Arts', 'Family', 'Arena & Sports', 'Food & Drink', 'Outdoors', 'Community'];
+  const CAT_ORDER = ['Music', 'Comedy', 'Classical & Choral', 'Theater & Arts', 'Family', 'Food & Drink', 'Outdoors', 'Community'];
   const CAT_ICON = {
     Music: '🎸',
     Comedy: '🎤',
     'Classical & Choral': '🎻',
     'Theater & Arts': '🎭',
     Family: '👨‍👩‍👧',
-    'Arena & Sports': '🏟️',
     'Food & Drink': '🍽️',
     Outdoors: '🌲',
     Community: '🏛️'
@@ -73,7 +72,6 @@
     if (/family|kids|storytime|museum\s*studio/i.test(g)) return 'Family';
     if (/dance\s+party/i.test(g)) return 'Music';
     if (/theat(?:er|re)|musical|ballet|\bdance\b|broadway|arts|live show/i.test(g)) return 'Theater & Arts';
-    if (/arena|sports|wrestling|monster|circus/i.test(g)) return 'Arena & Sports';
     return 'Music';
   }
 
@@ -166,7 +164,6 @@
     { re: /\b(?:classical|choral)\b/i, cat: 'Classical & Choral' },
     { re: /\b(?:theater|theatre)\b/i, cat: 'Theater & Arts' },
     { re: /\b(?:food\s*(?:&|and)\s*drink|farmers?\s*market)\b/i, cat: 'Food & Drink' },
-    { re: /\b(?:arena\s*(?:&|and)\s*sports|sports)\b/i, cat: 'Arena & Sports' },
     { re: /\boutdoors?\b/i, cat: 'Outdoors' },
     { re: /\bcommunity\b/i, cat: 'Community' },
     { re: /\bfamily\b/i, cat: 'Family' },
@@ -325,7 +322,6 @@
     'Classical & Choral': '<svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19V6l11-3v13"/><path d="M9 10l11-3"/><circle cx="6" cy="19" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
     'Theater & Arts': '<svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h10v6a5 5 0 0 1-10 0V5z"/><path d="M14 9h6v5a5 5 0 0 1-8.5 3.5"/><path d="M7.5 11.5s1 1 2 0"/></svg>',
     Family: '<svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20v-1a5 5 0 0 1 10 0v1"/><path d="M14 20v-1a3.5 3.5 0 0 1 7 0v1"/></svg>',
-    'Arena & Sports': '<svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="8" rx="9" ry="4"/><path d="M3 8v8c0 2.2 4 4 9 4s9-1.8 9-4V8"/><path d="M8 12v7M16 12v7"/></svg>',
     'Food & Drink': '<svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8a3 3 0 0 0 6 0V3"/><line x1="10" y1="3" x2="10" y2="21"/><path d="M18 3v18"/></svg>',
     Outdoors: '<svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l6 9h-4l4 6H6l4-6H6l6-9z"/><line x1="12" y1="18" x2="12" y2="21"/></svg>',
     Community: '<svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6"/><path d="M5 10v9M10 10v9M14 10v9M19 10v9M3 19h18"/></svg>'

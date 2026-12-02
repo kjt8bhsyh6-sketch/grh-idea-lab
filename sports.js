@@ -24,6 +24,7 @@ const TEAMS = [
   { name:"Muskegon Risers", sport:"Indoor Soccer (MASL3)", site:"https://www.muskegonrisers.com/26-27-season-tickets" },
   { name:"Muskegon Risers Women", sport:"Indoor Soccer (MASLW)", site:"https://www.muskegonrisers.com/26-27-season-tickets" },
   { name:"Berlin Raceway", sport:"Auto Racing", site:"https://www.berlinraceway.com/" },
+  { name:"WWE Friday Night SmackDown", sport:"Wrestling", site:"https://www.wwe.com/event/friday-night-smackdown-92" },
 ];
 const GAMES = [
   { team:"Grand Rapids Griffins", opponent:"Manitoba Moose", date:"2026-12-02", time:"7:00 PM", venue:"Van Andel Arena", link:"https://griffinshockey.evenue.net/events/S", added:"2026-10-20" },
@@ -341,6 +342,7 @@ const GAMES = [
   { team:"Berlin Raceway", opponent:"LLM, SP, 4C", date:"2027-08-21", time:"Time on venue site", venue:"Berlin Raceway", link:"https://www.berlinraceway.com/", added:"2026-11-30" },
   { team:"Berlin Raceway", opponent:"SLM, LLM, SP, 4C, VROA", date:"2027-08-28", time:"Time on venue site", venue:"Berlin Raceway", link:"https://www.berlinraceway.com/", added:"2026-11-30" },
   { team:"Berlin Raceway", opponent:"500 Sprints, Outlaws, Dwarf", date:"2027-09-11", time:"Time on venue site", venue:"Berlin Raceway", link:"https://www.berlinraceway.com/", added:"2026-11-30" },
+  { team:"WWE Friday Night SmackDown", opponent:"", date:"2026-12-04", time:"7:30 PM", venue:"Van Andel Arena", link:"https://www.ticketmaster.com/wwe-friday-night-smackdown-grand-rapids-michigan-12-04-2026/event/08006513ADC36F77", added:"2026-10-19" },
 ];
 const SEASON_NOTES = [
   { team:"AC Grand Rapids", venue:"Amway Stadium", text:"New pro soccer club (MLS NEXT Pro). The first home match is Friday, March 19, 2027, at the new Amway Stadium (230 Winter Ave NW, downtown Westside). Opponent TBA.", link:"https://www.acgrandrapids.com/friday-night-lights-inaugural-home-opener-set-for-friday-march-19-2027/", added:"2026-10-19" },

@@ -23,7 +23,7 @@
   const sport = t => (TEAMS.find(x => x.name === t) || {}).sport || 'Sports';
   const baseSport = s => String(s || 'Sports').replace(/\s*\([^)]*\)\s*/g, '').trim() || 'Sports';
   const hasVs = s => /^(vs\.|semifinal|championship|third-place|consolation)/i.test(s) || /\bvs\.\s/i.test(s);
-  const gameTitle = g => hasVs(g.opponent) ? `${g.team} — ${g.opponent}` : `${g.team} vs. ${g.opponent}`;
+  const gameTitle = g => !g.opponent ? g.team : (hasVs(g.opponent) ? `${g.team} — ${g.opponent}` : `${g.team} vs. ${g.opponent}`);
   const shortTeam = t => String(t || '').replace(/^(?:Grand Rapids|West Michigan)\s+/i, '').trim() || t;
   const asEvent = g => ({ artist: gameTitle(g), venue: g.venue, date: g.date, time: g.time, genre: sport(g.team), link: g.link, added: g.added });
   const key = g => g.date + String(GRICS.to24(g.time)[0]).padStart(2, '0') + String(GRICS.to24(g.time)[1]).padStart(2, '0');
@@ -262,7 +262,8 @@
     Soccer: ico('<circle cx="12" cy="12" r="9"/><path d="M12 8l3 2.2-1.15 3.5h-3.7L9 10.2 12 8z"/><path d="M12 8V3M14.85 13.7l4.2 1.5M9.15 13.7 5 15.2M15.05 10.2 19.2 7M8.95 10.2 4.8 7"/>'),
     'Indoor Soccer': ico('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M3 12h5M16 12h5M12 5v4M12 15v4"/>'),
     'Auto Racing': ico('<path d="M6 20V5"/><path d="M6 5h11l-2.2 3.2L17 11.5H6"/><path d="M9.2 5v6.5M13.4 5v6.5"/>'),
-    'College Athletics': ico('<path d="M3 10l9-5 9 5-9 5-9-5z"/><path d="M21 10v6"/><path d="M7 12.2v3.6c2.6 1.6 7.4 1.6 10 0v-3.6"/>')
+    'College Athletics': ico('<path d="M3 10l9-5 9 5-9 5-9-5z"/><path d="M21 10v6"/><path d="M7 12.2v3.6c2.6 1.6 7.4 1.6 10 0v-3.6"/>'),
+    Wrestling: ico('<circle cx="8.5" cy="6.5" r="2.2"/><circle cx="15.5" cy="6.5" r="2.2"/><path d="M4 20v-1.2a4.2 4.2 0 0 1 8.2 0V20"/><path d="M12 20v-1.2a4.2 4.2 0 0 1 8 0V20"/><path d="M9.8 10.2c1 2 3.4 2 4.4 0"/>')
   };
   const CAT_LABEL = { 'College Athletics': 'College' };
   function renderCategoryBar(baseItems, activeSport) {
@@ -642,7 +643,7 @@
   S.injectJsonLd(() => games.map(g => ({
     '@context': 'https://schema.org', '@type': 'SportsEvent', name: g.ev.artist, startDate: GRICS.startISO(g.ev),
     eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-    homeTeam: { '@type': 'SportsTeam', name: g.team }, awayTeam: { '@type': 'SportsTeam', name: g.opponent },
+    homeTeam: { '@type': 'SportsTeam', name: g.team }, ...(g.opponent ? { awayTeam: { '@type': 'SportsTeam', name: g.opponent } } : {}),
     location: { '@type': 'Place', name: g.venue, address: { '@type': 'PostalAddress', addressLocality: S.townOf(g.venue, VMAP) !== S.TOWN_UNKNOWN ? S.townOf(g.venue, VMAP) : 'Grand Rapids', addressRegion: 'MI', addressCountry: 'US' } },
     url: g.link, ...GRICS.eventLd(g.ev, BIO[g.team] && BIO[g.team].text)
   })));
