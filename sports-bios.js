@@ -50,4 +50,5 @@ const SPORTS_BIOS = {
   "Muskegon Risers": { text: "The Muskegon Risers play indoor soccer at Trinity Health Arena. Official 2026–27 home dates run January 8 through March 12, 2027, including men's MASL3 and women's MASLW games.", source: "https://www.muskegonrisers.com/news/mkg-risers-26/27-home-date-release" },
   "Muskegon Risers Women": { text: "The Muskegon Risers women's team enters official MASLW play in 2026–27, with home dates at Trinity Health Arena listed on the team's official season-tickets page.", source: "https://www.muskegonrisers.com/26-27-season-tickets" },
   "Berlin Raceway": { text: "Berlin Raceway is a short-track oval at 2060 Berlin Fair Drive in Marne. The official 2027 schedule lists race days from April 24 through September 11, including ARCA, the Tekton 250, and the Cleetus McFarland weekend.", source: "https://www.berlinraceway.com/" },
+  "WWE Friday Night SmackDown": { text: "SmackDown is one of WWE's two flagship pro wrestling TV shows, airing live on Friday nights since 1999. This is a live event at Van Andel Arena with SmackDown brand wrestlers.", source: "https://www.wwe.com/event/friday-night-smackdown-92" },
 };

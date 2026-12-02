@@ -3942,4 +3942,17 @@ DESCRIPTION:Auto Racing\, Time on venue site. Tickets/info: https://www.be
  rlinraceway.com/ (confirm details with the venue)
 URL:https://www.berlinraceway.com/
 END:VEVENT
+BEGIN:VEVENT
+UID:2026-12-04-wwe-friday-night-smackdown@gr-concerts
+DTSTAMP:20261019T120000Z
+DTSTART;TZID=America/Detroit:20261204T193000
+DTEND;TZID=America/Detroit:20261204T223000
+SUMMARY:WWE Friday Night SmackDown
+LOCATION:Van Andel Arena\, Grand Rapids\, MI
+DESCRIPTION:Wrestling\, 7:30 PM. Tickets/info: https://www.ticketmaster.co
+ m/wwe-friday-night-smackdown-grand-rapids-michigan-12-04-2026/event/08006
+ 513ADC36F77 (confirm details with the venue)
+URL:https://www.ticketmaster.com/wwe-friday-night-smackdown-grand-rapids-m
+ ichigan-12-04-2026/event/08006513ADC36F77
+END:VEVENT
 END:VCALENDAR
