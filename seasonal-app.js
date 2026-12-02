@@ -272,19 +272,27 @@
     else if (!parsed.whenKey && qDriven.when) { setWhenUI(''); qDriven.when = false; }
   }
 
+  function setSegBtn(btn, val, mDef, dDef, prefix) {
+    if (!btn) return;
+    const m = btn.querySelector(".fbar-m"), d = btn.querySelector(".fbar-d");
+    if (m) m.textContent = val || mDef;
+    if (d) d.textContent = val || dDef;
+    btn.setAttribute("aria-label", val ? `${prefix}: ${val}` : prefix);
+    btn.classList.toggle("on", !!val);
+  }
   function updateToolbarLabels(shortDateLabel, moreCount) {
-    const wb = $('#p-when-btn'), wh = $('#p-where-btn'), tb = $('#p-type-btn'), pb = $('#p-price-btn');
-    if (wb) { wb.textContent = (shortDateLabel || 'When') + ' ▾'; wb.setAttribute('aria-label', shortDateLabel ? `When: ${shortDateLabel}` : 'When'); wb.classList.toggle('on', !!shortDateLabel); }
-    if (wh) { wh.textContent = (townState || 'Where') + ' ▾'; wh.setAttribute('aria-label', townState ? `Where: ${townState}` : 'Where'); wh.classList.toggle('on', !!townState); }
-    if (tb) {
-      const lbl = TYPE_LABEL[typeState] || '';
-      tb.textContent = (lbl || 'Type') + ' ▾'; tb.setAttribute('aria-label', lbl ? `Type: ${lbl}` : 'Type'); tb.classList.toggle('on', !!lbl);
+    setSegBtn($("#p-when-btn"), shortDateLabel, "When", "Any date", "When");
+    setSegBtn($("#p-where-btn"), townState, "Where", "All towns", "Where");
+    const lbl = TYPE_LABEL[typeState] || "";
+    setSegBtn($("#p-type-btn"), lbl, "Type", "All types", "Type");
+    const pl = priceState === "free" ? "Free" : (priceState === "under20" ? "Under $20" : (priceState === "unknown" ? "Unknown" : ""));
+    setSegBtn($("#p-price-btn"), pl, "Price", "Any price", "Price");
+    if (moreBtn) {
+      const c = moreBtn.querySelector(".fbar-more-cnt");
+      if (c) c.textContent = moreCount ? String(moreCount) : "";
+      moreBtn.setAttribute("aria-label", moreCount ? `More filters (${moreCount} active)` : "More filters");
+      moreBtn.classList.toggle("on", moreCount > 0);
     }
-    if (pb) {
-      const pl = priceState === 'free' ? 'Free' : (priceState === 'under20' ? 'Under $20' : (priceState === 'unknown' ? 'Unknown' : ''));
-      pb.textContent = (pl || 'Price') + ' ▾'; pb.setAttribute('aria-label', pl ? `Price: ${pl}` : 'Price'); pb.classList.toggle('on', !!priceState);
-    }
-    if (moreBtn) { moreBtn.textContent = moreCount ? `More (${moreCount})` : 'More filters'; moreBtn.setAttribute('aria-label', moreCount ? `More filters (${moreCount} active)` : 'More filters'); moreBtn.classList.toggle('on', moreCount > 0); }
   }
 
   function render(urlMode) {

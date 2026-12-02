@@ -318,28 +318,36 @@
     else if (!parsed.whenKey && qDriven.when) { setWhenUI(''); qDriven.when = false; }
   }
 
+  const CAT_SVG = {
+    All: '<svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+    Music: '<svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+    Comedy: '<svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>',
+    'Classical & Choral': '<svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19V6l11-3v13"/><path d="M9 10l11-3"/><circle cx="6" cy="19" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
+    'Theater & Arts': '<svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h10v6a5 5 0 0 1-10 0V5z"/><path d="M14 9h6v5a5 5 0 0 1-8.5 3.5"/><path d="M7.5 11.5s1 1 2 0"/></svg>',
+    Family: '<svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20v-1a5 5 0 0 1 10 0v1"/><path d="M14 20v-1a3.5 3.5 0 0 1 7 0v1"/></svg>',
+    'Arena & Sports': '<svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="8" rx="9" ry="4"/><path d="M3 8v8c0 2.2 4 4 9 4s9-1.8 9-4V8"/><path d="M8 12v7M16 12v7"/></svg>',
+    'Food & Drink': '<svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8a3 3 0 0 0 6 0V3"/><line x1="10" y1="3" x2="10" y2="21"/><path d="M18 3v18"/></svg>',
+    Outdoors: '<svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l6 9h-4l4 6H6l4-6H6l6-9z"/><line x1="12" y1="18" x2="12" y2="21"/></svg>',
+    Community: '<svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6"/><path d="M5 10v9M10 10v9M14 10v9M19 10v9M3 19h18"/></svg>'
+  };
+  function setSegBtn(btn, val, mDef, dDef, prefix) {
+    if (!btn) return;
+    const m = btn.querySelector(".fbar-m"), d = btn.querySelector(".fbar-d");
+    if (m) m.textContent = val || mDef;
+    if (d) d.textContent = val || dDef;
+    btn.setAttribute("aria-label", val ? `${prefix}: ${val}` : prefix);
+    btn.classList.toggle("on", !!val);
+  }
   function updateToolbarLabels(shortDateLabel, moreCount) {
-    const wb = $('#p-when-btn'), wh = $('#p-where-btn'), pb = $('#p-price-btn');
-    if (wb) {
-      wb.textContent = (shortDateLabel || 'When') + ' ▾';
-      wb.setAttribute('aria-label', shortDateLabel ? `When: ${shortDateLabel}` : 'When');
-      wb.classList.toggle('on', !!shortDateLabel);
-    }
-    if (wh) {
-      wh.textContent = (townState || 'Where') + ' ▾';
-      wh.setAttribute('aria-label', townState ? `Where: ${townState}` : 'Where');
-      wh.classList.toggle('on', !!townState);
-    }
-    if (pb) {
-      const pl = priceState === 'free' ? 'Free' : (priceState === 'under20' ? 'Under $20' : (priceState === 'unknown' ? 'Unknown' : ''));
-      pb.textContent = (pl || 'Price') + ' ▾';
-      pb.setAttribute('aria-label', pl ? `Price: ${pl}` : 'Price');
-      pb.classList.toggle('on', !!priceState);
-    }
+    setSegBtn($("#p-when-btn"), shortDateLabel, "When", "Any date", "When");
+    setSegBtn($("#p-where-btn"), townState, "Where", "All towns", "Where");
+    const pl = priceState === "free" ? "Free" : (priceState === "under20" ? "Under $20" : (priceState === "unknown" ? "Unknown" : ""));
+    setSegBtn($("#p-price-btn"), pl, "Price", "Any price", "Price");
     if (moreBtn) {
-      moreBtn.textContent = moreCount ? `More (${moreCount})` : 'More filters';
-      moreBtn.setAttribute('aria-label', moreCount ? `More filters (${moreCount} active)` : 'More filters');
-      moreBtn.classList.toggle('on', moreCount > 0);
+      const c = moreBtn.querySelector(".fbar-more-cnt");
+      if (c) c.textContent = moreCount ? String(moreCount) : "";
+      moreBtn.setAttribute("aria-label", moreCount ? `More filters (${moreCount} active)` : "More filters");
+      moreBtn.classList.toggle("on", moreCount > 0);
     }
   }
 
@@ -354,12 +362,13 @@
     const sorted = [...tally.entries()]
       .filter(([cat, n]) => n > 0 || cat === activeCat)
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    const allN = catBaseList.filter(c => categoryOf(c.genre) !== 'Community').length;
     catWrap.innerHTML =
-      `<button type="button" class="${!activeCat ? 'on' : ''}" data-cat="" aria-pressed="${!activeCat}" aria-label="All ${catBaseList.filter(c => categoryOf(c.genre) !== 'Community').length}, excluding Community">All ${catBaseList.filter(c => categoryOf(c.genre) !== 'Community').length}</button>` +
+      `<button type="button" class="${!activeCat ? 'on' : ''}" data-cat="" aria-pressed="${!activeCat}" aria-label="All ${allN}, excluding Community">${CAT_SVG.All}<span class="cat-lbl">All</span><span class="cat-n">${allN}</span></button>` +
       sorted.map(([cat, n]) => {
         const on = activeCat === cat;
-        const icon = CAT_ICON[cat] || '🎵';
-        return `<button type="button" class="${on ? 'on' : ''}" data-cat="${h(cat)}" aria-pressed="${on}">${icon} ${h(cat)} ${n}</button>`;
+        const icon = CAT_SVG[cat] || CAT_SVG.Music;
+        return `<button type="button" class="${on ? 'on' : ''}" data-cat="${h(cat)}" aria-pressed="${on}">${icon}<span class="cat-lbl">${h(cat)}</span><span class="cat-n">${n}</span></button>`;
       }).join('');
   }
 
